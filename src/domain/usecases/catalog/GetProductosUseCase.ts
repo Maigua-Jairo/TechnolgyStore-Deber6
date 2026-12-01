@@ -1,18 +1,10 @@
-import { NoAutorizadoError } from '../../errors/DomainErrors';
-import { AuthRepository } from '../../repositories/AuthRepository';
-import { Role, User } from '../../entities/User';
+import type { Categoria, Product } from '../../entities/Product';
+import type { ProductRepository } from '../../repositories/ProductRepository';
 
-export class LoginUseCase {
-  constructor(private readonly auth: AuthRepository) {}
+export class GetProductosUseCase {
+  constructor(private readonly productos: ProductRepository) {}
 
-  async ejecutar(rol: Role, email: string, password: string): Promise<User> {
-    const usuario = await this.auth.iniciarSesion(rol, email, password);
-
-    if (usuario.role !== rol) {
-      await this.auth.cerrarSesion();
-      throw new NoAutorizadoError();
-    }
-
-    return usuario;
+  ejecutar(categoria?: Categoria): Promise<Product[]> {
+    return this.productos.obtenerProductos(categoria);
   }
 }

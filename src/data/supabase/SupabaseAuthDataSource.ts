@@ -9,8 +9,18 @@ export interface PerfilRemoto {
 export class SupabaseAuthDataSource {
   async iniciarSesion(email: string, password: string): Promise<PerfilRemoto> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error || !data.user) {
-      throw new Error('Credenciales inválidas');
+    if (error) {
+      if (error.message.toLowerCase().includes('invalid login credentials')) {
+        throw new Error(
+          'Supabase rechazó el acceso. Si el correo y la contraseña son correctos, verifica que la URL y la clave configuradas pertenezcan al proyecto donde está registrada la cuenta.',
+        );
+      }
+
+      throw new Error(`Supabase no pudo iniciar sesión: ${error.message}`);
+    }
+
+    if (!data.user) {
+      throw new Error('Supabase no devolvió un usuario después del inicio de sesión.');
     }
 
     return this.obtenerPerfil(data.user.id);

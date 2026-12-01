@@ -18,7 +18,7 @@ export default function LoginScreen() {
 
   // Cuando el login termina, navega según el rol del usuario ya validado
   if (usuario) {
-    router.replace(usuario.role === 'client' ? '/(client)/catalog/index' : '/(seller)/inbox');
+    router.replace(usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/inbox');
   }
 
   return (

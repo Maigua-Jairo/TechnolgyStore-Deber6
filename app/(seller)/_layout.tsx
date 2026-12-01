@@ -6,7 +6,7 @@ export default function SellerLayout() {
 
   if (cargando) return null;
   if (!usuario) return <Redirect href="/(auth)/Login" />;
-  if (usuario.role !== 'seller') return <Redirect href="/(client)/catalog/index" />;
+  if (usuario.role !== 'seller') return <Redirect href="/(client)/catalog" />;
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }
