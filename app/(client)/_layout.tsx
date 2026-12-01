@@ -6,7 +6,7 @@ export default function ClientLayout() {
 
   if (cargando) return null;
   if (!usuario) return <Redirect href="/(auth)/Login" />;
-  if (usuario.role !== 'client') return <Redirect href="/(seller)/inbox" />;
+  if (usuario.role !== 'client') return <Redirect href="/(seller)/ibox" />;
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }

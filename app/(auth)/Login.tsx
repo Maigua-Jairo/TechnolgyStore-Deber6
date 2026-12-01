@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { RoleCombobox } from '../../src/presentation/components/common/RoleCombobox';
 import { Role } from '../../src/domain/entities/User';
@@ -16,9 +16,12 @@ export default function LoginScreen() {
     await iniciarSesion(rol, email.trim(), password);
   }
 
-  // Cuando el login termina, navega según el rol del usuario ya validado
   if (usuario) {
-    router.replace(usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/inbox');
+    return (
+      <Redirect
+        href={usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/ibox'}
+      />
+    );
   }
 
   return (

@@ -7,5 +7,5 @@ export default function Index() {
   if (cargando) return null;
   if (!usuario) return <Redirect href="/(auth)/Login" />;
 
-  return <Redirect href={usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/inbox'} />;
+  return <Redirect href={usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/ibox'} />;
 }

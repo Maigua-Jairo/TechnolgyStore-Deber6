@@ -5,6 +5,7 @@ import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
 import { getOrCreateRoomUseCase } from '../../src/di/container';
 import { Categoria, Product } from '../../src/domain/entities/Product';
+import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
 import { ProductCard } from '../../src/presentation/components/catalog/ProductCard';
 import { colors } from '../../src/presentation/theme/colors';
 
@@ -23,7 +24,7 @@ const CATEGORIAS: { etiqueta: string; valor?: Categoria }[] = [
 ];
 
 export default function CatalogScreen() {
-  const { usuario } = useAuth();
+  const { usuario, cerrarSesion, cargando: authCargando } = useAuth();
   const { productos, cargando, error, reintentar, seleccionarCategoria, categoria } = useCatalog();
   const [creandoSala, setCreandoSala] = useState<string | null>(null);
 
@@ -49,7 +50,10 @@ export default function CatalogScreen() {
 
   return (
     <View style={styles.contenedor}>
-      <Text style={styles.titulo}>Catálogo</Text>
+      <View style={styles.encabezado}>
+        <Text style={styles.titulo}>Catálogo</Text>
+        <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
+      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categorias}>
         {CATEGORIAS.map((opcion) => (
           <Pressable
@@ -102,6 +106,7 @@ export default function CatalogScreen() {
 
 const styles = StyleSheet.create({
   contenedor: { flex: 1, padding: 10, backgroundColor: colors.fondo },
+  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titulo: { color: colors.texto, fontSize: 24, fontWeight: '700', marginVertical: 8 },
   categorias: { gap: 8, paddingVertical: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.superficie },

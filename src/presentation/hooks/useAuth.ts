@@ -42,5 +42,20 @@ export function useAuth() {
     }
   }, []);
 
-  return { usuario, cargando, error, iniciarSesion };
+  const cerrarSesion = useCallback(async () => {
+    setCargando(true);
+    setError(null);
+    try {
+      await authRepo.cerrarSesion();
+      setUsuario(null);
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : 'Error desconocido';
+      setError(mensaje);
+      throw e instanceof Error ? e : new Error(mensaje);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  return { usuario, cargando, error, iniciarSesion, cerrarSesion };
 }

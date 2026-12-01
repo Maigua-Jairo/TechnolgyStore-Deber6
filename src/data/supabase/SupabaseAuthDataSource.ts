@@ -27,7 +27,10 @@ export class SupabaseAuthDataSource {
   }
 
   async cerrarSesion(): Promise<void> {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      throw new Error(`Supabase no pudo cerrar la sesión: ${error.message}`);
+    }
   }
 
   async obtenerPerfilActual(): Promise<PerfilRemoto | null> {

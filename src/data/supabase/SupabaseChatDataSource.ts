@@ -1,25 +1,39 @@
 import { supabase } from './SupabaseClient';
 import type { ChatDataSource, MensajeRemoto, SalaRemota } from '../contracts/ChatDataSource';
 
+function errorDeSupabase(operacion: string, error: { code: string; message: string }): Error {
+  const ayuda = error.code === '42501'
+    ? ' Revisa las políticas RLS de lectura e inserción de la tabla public.salas.'
+    : '';
+
+  return new Error(`${operacion} [${error.code}]: ${error.message}.${ayuda}`);
+}
+
 export class SupabaseChatDataSource implements ChatDataSource {
   async obtenerOCrearSala(productoId: string, clienteId: string): Promise<SalaRemota> {
-    const { data: existente } = await supabase
+    const { data: existente, error: errorBusqueda } = await supabase
       .from('salas')
       .select('*')
       .eq('producto_id', productoId)
       .eq('cliente_id', clienteId)
       .maybeSingle();
 
+    if (errorBusqueda) {
+      throw errorDeSupabase('No se pudo consultar la sala existente', errorBusqueda);
+    }
+
     if (existente) return existente as SalaRemota;
 
-    // El vendedor se obtiene del producto, no de la pantalla
     const { data: producto, error: errorProducto } = await supabase
       .from('productos')
       .select('vendedor_id')
       .eq('id', productoId)
       .single();
 
-    if (errorProducto || !producto) throw new Error('Producto no encontrado');
+    if (errorProducto) {
+      throw errorDeSupabase('No se pudo obtener el vendedor del producto', errorProducto);
+    }
+    if (!producto) throw new Error('No se encontró el producto solicitado.');
 
     const { data, error } = await supabase
       .from('salas')
@@ -31,7 +45,13 @@ export class SupabaseChatDataSource implements ChatDataSource {
       .select()
       .single();
 
-    if (error || !data) throw new Error('No se pudo crear la sala');
+    if (error) {
+      throw errorDeSupabase('No se pudo crear la sala', error);
+    }
+    if (!data) {
+      throw new Error('Supabase no devolvió la sala creada.');
+    }
+
     return data as SalaRemota;
   }
 
