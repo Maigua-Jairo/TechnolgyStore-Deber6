@@ -9,6 +9,21 @@ export interface PerfilRemoto {
 }
 
 export class SupabaseAuthDataSource {
+  async obtenerTokenAccesoActual(): Promise<string> {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+      throw new Error(`Supabase no pudo recuperar el token: ${error.message}`);
+    }
+
+    const accessToken = data.session?.access_token;
+    if (!accessToken) {
+      throw new Error('Supabase no tiene una sesión activa para sincronizar con Appwrite.');
+    }
+
+    return accessToken;
+  }
+
   async iniciarSesion(email: string, password: string): Promise<PerfilRemoto> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 

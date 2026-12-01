@@ -1,4 +1,5 @@
 import { SupabaseAuthDataSource } from '../data/supabase/SupabaseAuthDataSource';
+import { AppwriteAuthDataSource } from '../data/appwrite/AppwriteAuthDataSource';
 import { SupabaseChatDataSource } from '../data/supabase/SupabaseChatDataSource';
 import { SupabaseProductDataSource } from '../data/supabase/SupabaseProductoDataSource';
 import { AuthRepositoryImpl } from '../data/repositories/AuthRepositoryImpl';
@@ -23,10 +24,11 @@ const mediaRepository = new MediaRepositoryImpl(new SupabaseMediaDataSource());
 const stickerRepository = new GiphyStickerRepositoryImpl();
 
 const authDataSource = new SupabaseAuthDataSource();
+const appwriteAuthDataSource = new AppwriteAuthDataSource();
 const chatDataSource = new SupabaseChatDataSource();
 const productDataSource = new SupabaseProductDataSource();
 
-const authRepository = new AuthRepositoryImpl(authDataSource);
+const authRepository = new AuthRepositoryImpl(authDataSource, appwriteAuthDataSource);
 const chatRepository = new ChatRepositoryImpl(chatDataSource);
 const productRepository = new ProductRepositoryImpl(productDataSource);
 

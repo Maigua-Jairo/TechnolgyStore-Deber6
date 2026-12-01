@@ -49,7 +49,7 @@ export default function CatalogScreen() {
 
     setCreandoSala(producto.id);
     try {
-     const sala = await getOrCreateRoomUseCase.ejecutar(producto, usuario);
+      const sala = await getOrCreateRoomUseCase.ejecutar(producto.id, usuario);
       router.push({
         pathname: '/chat/[roomId]',
         params: { roomId: sala.id, productoId: producto.id },
