@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { RoleCombobox } from '../../src/presentation/components/common/RoleCombobox';
 import { Role } from '../../src/domain/entities/User';
-import { colors } from '../../src/presentation/theme/colors';
 
 export default function LoginScreen() {
   const { iniciarSesion, cargando, error, usuario } = useAuth();
@@ -25,16 +24,16 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={styles.contenedor}>
-      <Text style={styles.titulo}>Nexus Gear</Text>
-      <Text style={styles.subtitulo}>Ingresa para continuar</Text>
+    <View className="flex-1 justify-center gap-4 bg-fondo p-6">
+      <Text className="text-3xl font-extrabold text-acento">Nexus Gear</Text>
+      <Text className="mb-2 text-base text-muted">Ingresa para continuar</Text>
 
       <RoleCombobox valor={rol} onChange={setRol} />
 
       <TextInput
-        style={styles.input}
+        className="rounded-xl border border-superficie bg-superficie p-3.5 text-base text-texto"
         placeholder="Correo"
-        placeholderTextColor={colors.muted}
+        placeholderTextColorClassName="accent-muted"
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
@@ -42,57 +41,27 @@ export default function LoginScreen() {
       />
 
       <TextInput
-        style={styles.input}
+        className="rounded-xl border border-superficie bg-superficie p-3.5 text-base text-texto"
         placeholder="Contraseña"
-        placeholderTextColor={colors.muted}
+        placeholderTextColorClassName="accent-muted"
         secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <Text className="text-rosa">{error}</Text>}
 
       <Pressable
-        style={[styles.boton, cargando && styles.botonDeshabilitado]}
+        className="items-center rounded-xl bg-acento p-4 disabled:opacity-60"
         onPress={onIngresar}
         disabled={cargando}
       >
         {cargando ? (
-          <ActivityIndicator color={colors.fondo} />
+          <ActivityIndicator colorClassName="accent-fondo" />
         ) : (
-          <Text style={styles.textoBoton}>Ingresar</Text>
+          <Text className="text-base font-bold text-fondo">Ingresar</Text>
         )}
       </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 24,
-    gap: 16,
-    backgroundColor: colors.fondo,
-  },
-  titulo: { color: colors.acento, fontSize: 32, fontWeight: '800' },
-  subtitulo: { color: colors.muted, fontSize: 16, marginBottom: 8 },
-  input: {
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.superficie,
-    backgroundColor: colors.superficie,
-    color: colors.texto,
-    fontSize: 16,
-  },
-  error: { color: colors.rosa },
-  boton: {
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: colors.acento,
-  },
-  botonDeshabilitado: { opacity: 0.6 },
-  textoBoton: { color: colors.fondo, fontWeight: '700', fontSize: 16 },
-});

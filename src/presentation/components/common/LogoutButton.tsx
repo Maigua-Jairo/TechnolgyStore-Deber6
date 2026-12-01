@@ -1,6 +1,5 @@
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
-import { colors } from '../../theme/colors';
 
 interface Props {
   cerrarSesion: () => Promise<void>;
@@ -24,23 +23,11 @@ export function LogoutButton({ cerrarSesion, deshabilitado = false }: Props) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Cerrar sesión"
-      style={[styles.boton, deshabilitado && styles.deshabilitado]}
+      className="rounded-[10px] border border-rosa px-3 py-2 disabled:opacity-50"
       onPress={() => void salir()}
       disabled={deshabilitado}
     >
-      <Text style={styles.texto}>Cerrar sesión</Text>
+      <Text className="text-[13px] font-semibold text-texto">Cerrar sesión</Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  boton: {
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.rosa,
-  },
-  deshabilitado: { opacity: 0.5 },
-  texto: { color: colors.texto, fontSize: 13, fontWeight: '600' },
-});

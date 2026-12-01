@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Role } from '../../../domain/entities/User';
-import { colors } from '../../theme/colors';
 
 const OPCIONES: { valor: Role; etiqueta: string }[] = [
   { valor: 'client', etiqueta: 'Cliente' },
@@ -18,24 +17,27 @@ export function RoleCombobox({ valor, onChange }: Props) {
   const seleccionada = OPCIONES.find((o) => o.valor === valor)!;
 
   return (
-    <View style={styles.contenedor}>
-      <Pressable style={styles.cabecera} onPress={() => setAbierto(!abierto)}>
-        <Text style={styles.texto}>{seleccionada.etiqueta}</Text>
-        <Text style={styles.flecha}>{abierto ? '▲' : '▼'}</Text>
+    <View className="z-10 w-full">
+      <Pressable
+        className="flex-row items-center justify-between rounded-xl border border-acento bg-superficie p-3.5"
+        onPress={() => setAbierto(!abierto)}
+      >
+        <Text className="text-base text-texto">{seleccionada.etiqueta}</Text>
+        <Text className="text-acento">{abierto ? '▲' : '▼'}</Text>
       </Pressable>
 
       {abierto && (
-        <View style={styles.lista}>
+        <View className="mt-1.5 overflow-hidden rounded-xl border border-acento bg-superficie">
           {OPCIONES.map((opcion) => (
             <Pressable
               key={opcion.valor}
-              style={styles.opcion}
+              className="p-3.5"
               onPress={() => {
                 onChange(opcion.valor);
                 setAbierto(false);
               }}
             >
-              <Text style={[styles.texto, opcion.valor === valor && styles.activa]}>
+              <Text className={`text-base ${opcion.valor === valor ? 'font-bold text-acento' : 'text-texto'}`}>
                 {opcion.etiqueta}
               </Text>
             </Pressable>
@@ -45,29 +47,3 @@ export function RoleCombobox({ valor, onChange }: Props) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: { width: '100%', zIndex: 10 },
-  cabecera: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.acento,
-    backgroundColor: colors.superficie,
-  },
-  lista: {
-    marginTop: 6,
-    borderRadius: 12,
-    backgroundColor: colors.superficie,
-    borderWidth: 1,
-    borderColor: colors.acento,
-    overflow: 'hidden',
-  },
-  opcion: { padding: 14 },
-  texto: { color: colors.texto, fontSize: 16 },
-  flecha: { color: colors.acento },
-  activa: { color: colors.acento, fontWeight: '700' },
-});

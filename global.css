@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --color-fondo: #0B1020;
+  --color-superficie: #151D33;
+  --color-texto: #F7F8FC;
+  --color-muted: #A8B0C7;
+  --color-acento: #6C63FF;
+  --color-rosa: #FF5C93;
+}

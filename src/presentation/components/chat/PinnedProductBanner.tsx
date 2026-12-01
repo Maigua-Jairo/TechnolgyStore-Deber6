@@ -1,5 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../theme/colors';
+import { Text, View } from 'react-native';
 
 interface Props {
   nombre: string;
@@ -8,22 +7,10 @@ interface Props {
 
 export function PinnedProductBanner({ nombre, precio }: Props) {
   return (
-    <View style={styles.contenedor}>
-      <Text style={styles.etiqueta}>Consultando sobre</Text>
-      <Text style={styles.nombre} numberOfLines={1}>{nombre}</Text>
-      <Text style={styles.precio}>${precio.toFixed(2)}</Text>
+    <View className="border-b border-acento bg-superficie p-3.5">
+      <Text className="text-xs text-muted">Consultando sobre</Text>
+      <Text className="text-base font-bold text-texto" numberOfLines={1}>{nombre}</Text>
+      <Text className="text-sm text-acento">${precio.toFixed(2)}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: {
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.acento,
-    backgroundColor: colors.superficie,
-  },
-  etiqueta: { color: colors.muted, fontSize: 12 },
-  nombre: { color: colors.texto, fontSize: 16, fontWeight: '700' },
-  precio: { color: colors.acento, fontSize: 14 },
-});

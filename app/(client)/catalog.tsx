@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
@@ -7,7 +7,6 @@ import { getOrCreateRoomUseCase } from '../../src/di/container';
 import { Categoria, Product } from '../../src/domain/entities/Product';
 import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
 import { ProductCard } from '../../src/presentation/components/catalog/ProductCard';
-import { colors } from '../../src/presentation/theme/colors';
 
 const CATEGORIAS: { etiqueta: string; valor?: Categoria }[] = [
   { etiqueta: 'Todo' },
@@ -49,19 +48,23 @@ export default function CatalogScreen() {
   }
 
   return (
-    <View style={styles.contenedor}>
-      <View style={styles.encabezado}>
-        <Text style={styles.titulo}>Catálogo</Text>
+    <View className="flex-1 bg-fondo p-2.5">
+      <View className="flex-row items-center justify-between">
+        <Text className="my-2 text-2xl font-bold text-texto">Catálogo</Text>
         <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categorias}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-2 py-2"
+      >
         {CATEGORIAS.map((opcion) => (
           <Pressable
             key={opcion.etiqueta}
-            style={[styles.chip, categoria === opcion.valor && styles.chipActivo]}
+            className={`rounded-full px-3.5 py-2 ${categoria === opcion.valor ? 'bg-acento' : 'bg-superficie'}`}
             onPress={() => seleccionarCategoria(opcion.valor)}
           >
-            <Text style={[styles.textoChip, categoria === opcion.valor && styles.textoChipActivo]}>
+            <Text className={`text-[13px] ${categoria === opcion.valor ? 'font-bold text-fondo' : 'text-texto'}`}>
               {opcion.etiqueta}
             </Text>
           </Pressable>
@@ -69,27 +72,28 @@ export default function CatalogScreen() {
       </ScrollView>
 
       {error && (
-        <View style={styles.estado}>
-          <Text style={styles.error}>{error}</Text>
+        <View className="items-center gap-2.5 p-5">
+          <Text className="text-center text-rosa">{error}</Text>
           <Pressable onPress={reintentar}>
-            <Text style={styles.reintentar}>Reintentar</Text>
+            <Text className="font-bold text-acento">Reintentar</Text>
           </Pressable>
         </View>
       )}
 
       {cargando ? (
-        <View style={styles.estado}>
-          <ActivityIndicator color={colors.acento} />
-          <Text style={styles.textoEstado}>Cargando productos...</Text>
+        <View className="items-center gap-2.5 p-5">
+          <ActivityIndicator colorClassName="accent-acento" />
+          <Text className="p-5 text-center text-muted">Cargando productos...</Text>
         </View>
       ) : (
         <FlatList
           data={productos}
           numColumns={2}
           keyExtractor={(p) => p.id}
-          contentContainerStyle={styles.productos}
+          className="flex-1"
+          contentContainerClassName="pb-4"
           ListEmptyComponent={
-            <Text style={styles.textoEstado}>No hay productos en esta categoría.</Text>
+            <Text className="p-5 text-center text-muted">No hay productos en esta categoría.</Text>
           }
           renderItem={({ item }) => (
             <ProductCard
@@ -103,19 +107,3 @@ export default function CatalogScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: { flex: 1, padding: 10, backgroundColor: colors.fondo },
-  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titulo: { color: colors.texto, fontSize: 24, fontWeight: '700', marginVertical: 8 },
-  categorias: { gap: 8, paddingVertical: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.superficie },
-  chipActivo: { backgroundColor: colors.acento },
-  textoChip: { color: colors.texto, fontSize: 13 },
-  textoChipActivo: { color: colors.fondo, fontWeight: '700' },
-  estado: { alignItems: 'center', gap: 10, padding: 20 },
-  textoEstado: { color: colors.muted, textAlign: 'center', padding: 20 },
-  error: { color: colors.rosa, textAlign: 'center' },
-  reintentar: { color: colors.acento, fontWeight: '700' },
-  productos: { paddingBottom: 16 },
-});

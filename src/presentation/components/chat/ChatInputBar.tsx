@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors } from '../../theme/colors';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 interface Props {
   onEnviar: (texto: string) => void;
@@ -17,50 +16,22 @@ export function ChatInputBar({ onEnviar }: Props) {
   }
 
   return (
-    <View style={styles.contenedor}>
+    <View className="flex-row items-end gap-2 border-t border-superficie bg-fondo p-2.5">
       <TextInput
-        style={styles.input}
+        className="max-h-120px flex-1 rounded-xl bg-superficie p-3 text-texto"
         placeholder="Escribe tu pregunta..."
-        placeholderTextColor={colors.muted}
+        placeholderTextColorClassName="accent-muted"
         value={texto}
         onChangeText={setTexto}
         multiline
       />
       <Pressable
-        style={[styles.boton, !puedeEnviar && styles.deshabilitado]}
+        className="rounded-xl bg-acento px-4 py-3 disabled:opacity-40"
         onPress={enviar}
         disabled={!puedeEnviar}
       >
-        <Text style={styles.textoBoton}>Enviar</Text>
+        <Text className="font-bold text-fondo">Enviar</Text>
       </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    padding: 10,
-    gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.superficie,
-    backgroundColor: colors.fondo,
-  },
-  input: {
-    flex: 1,
-    maxHeight: 120,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: colors.superficie,
-    color: colors.texto,
-  },
-  boton: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: colors.acento,
-  },
-  deshabilitado: { opacity: 0.4 },
-  textoBoton: { color: colors.fondo, fontWeight: '700' },
-});

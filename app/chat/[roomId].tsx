@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useChatRoom } from '../../src/presentation/hooks/useChatRoom';
@@ -9,7 +9,6 @@ import { LogoutButton } from '../../src/presentation/components/common/LogoutBut
 import { PinnedProductBanner } from '../../src/presentation/components/chat/PinnedProductBanner';
 import { MessageBubble } from '../../src/presentation/components/chat/MessageBuble';
 import { ChatInputBar } from '../../src/presentation/components/chat/ChatInputBar';
-import { colors } from '../../src/presentation/theme/colors';
 
 export default function ChatRoomScreen() {
   const { roomId, productoId } = useLocalSearchParams<{ roomId: string; productoId: string }>();
@@ -45,33 +44,36 @@ export default function ChatRoomScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.contenedor}
+      className="flex-1 bg-fondo"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={90}
     >
-      <View style={styles.encabezado}>
-        <Text style={styles.titulo}>Consulta</Text>
+      <View className="flex-row items-center justify-between p-3">
+        <Text className="text-xl font-bold text-texto">Consulta</Text>
         <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
       </View>
       {producto && <PinnedProductBanner nombre={producto.nombre} precio={producto.precio} />}
-      {errorProducto && <Text style={styles.error}>{errorProducto}</Text>}
+      {errorProducto && <Text className="text-rosa">{errorProducto}</Text>}
 
       {cargando ? (
-        <View style={styles.centrado}>
-          <ActivityIndicator color={colors.acento} />
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator colorClassName="accent-acento" />
         </View>
       ) : error ? (
-        <View style={styles.centrado}>
-          <Text style={styles.error}>{error}</Text>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-rosa">{error}</Text>
         </View>
       ) : (
         <FlatList
           data={ordenados}
           inverted
           keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.lista}
+          className="flex-1"
+          contentContainerClassName="py-3"
           ListEmptyComponent={
-            <Text style={styles.vacio}>Haz tu primera pregunta sobre este producto</Text>
+            <Text className="mt-10 -scale-y-100 text-center text-muted">
+              Haz tu primera pregunta sobre este producto
+            </Text>
           }
           renderItem={({ item }) => (
             <MessageBubble
@@ -87,13 +89,3 @@ export default function ChatRoomScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: colors.fondo },
-  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 },
-  titulo: { color: colors.texto, fontSize: 20, fontWeight: '700' },
-  centrado: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  lista: { paddingVertical: 12 },
-  vacio: { color: colors.muted, textAlign: 'center', marginTop: 40, transform: [{ scaleY: -1 }] },
-  error: { color: colors.rosa },
-});
