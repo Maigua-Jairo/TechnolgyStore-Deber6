@@ -70,8 +70,11 @@ export default function CatalogScreen() {
         </Text>
 
         <Pressable
+          onPress={() => router.push('/perfil')}
           className="h-[52px] w-[52px] items-center justify-center rounded-full bg-acento"
           style={{ boxShadow: `0px 0px 18px 3px ${ACENTO}` }}
+          accessibilityRole="button"
+          accessibilityLabel="Perfil"
         >
           <IconoPerfil />
         </Pressable>

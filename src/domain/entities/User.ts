@@ -4,4 +4,5 @@ export interface User {
   id: string;
   nombre: string;
   role: Role;
+  email?: string;
 }

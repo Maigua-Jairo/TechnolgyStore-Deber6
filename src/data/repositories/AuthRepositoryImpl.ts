@@ -1,11 +1,11 @@
-import { AuthRepository } from '../../domain/repositories/AuthRepository';
-import { Role, User } from '../../domain/entities/User';
-import { SupabaseAuthDataSource, PerfilRemoto } from '../supabase/SupabaseAuthDataSource';
+import type { AuthRepository } from '../../domain/repositories/AuthRepository';
+import type { Role, User } from '../../domain/entities/User';
+import type { PerfilRemoto, SupabaseAuthDataSource } from '../supabase/SupabaseAuthDataSource';
 
 export class AuthRepositoryImpl implements AuthRepository {
   constructor(private readonly datasource: SupabaseAuthDataSource) {}
 
-  async iniciarSesion(rol: Role, email: string, password: string): Promise<User> {
+  async iniciarSesion(_rol: Role, email: string, password: string): Promise<User> {
     const perfil = await this.datasource.iniciarSesion(email, password);
     return this.aEntidad(perfil);
   }
@@ -20,6 +20,11 @@ export class AuthRepositoryImpl implements AuthRepository {
   }
 
   private aEntidad(perfil: PerfilRemoto): User {
-    return { id: perfil.id, nombre: perfil.nombre, role: perfil.role };
+    return {
+      id: perfil.id,
+      nombre: perfil.nombre,
+      role: perfil.role,
+      email: perfil.email,
+    };
   }
 }

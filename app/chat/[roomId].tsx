@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProductUseCase } from '../../src/di/container';
-import { Product } from '../../src/domain/entities/Product';
+import type { Product } from '../../src/domain/entities/Product';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useChatRoom } from '../../src/presentation/hooks/useChatRoom';
 import { ChatHeader } from '../../src/presentation/components/chat/ChatHeader';
@@ -21,8 +22,10 @@ import { PinnedProductBanner } from '../../src/presentation/components/chat/Pinn
 import { StickerPanel } from '../../src/presentation/components/chat/StickerPanel';
 import { WelcomeCard } from '../../src/presentation/components/chat/WelcomeCard';
 import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
+import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
 
 export default function ChatRoomScreen() {
+  const insets = useSafeAreaInsets();
   const { roomId, productoId } = useLocalSearchParams<{
     roomId: string;
     productoId?: string;
@@ -38,6 +41,7 @@ export default function ChatRoomScreen() {
     producto: Product | null;
     error: string | null;
   } | null>(null);
+
   const producto =
     resultadoProducto && resultadoProducto.id === productoId
       ? resultadoProducto.producto
@@ -103,21 +107,20 @@ export default function ChatRoomScreen() {
     <KeyboardAvoidingView
       className="flex-1 bg-fondo"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      keyboardVerticalOffset={insets.top}
     >
-      <View className="flex-row items-center pr-4">
+      <ScreenBackground intensidadHex={0.12} />
+
+      <View className="flex-row items-center pr-4" style={{ paddingTop: insets.top + 8 }}>
         <View className="flex-1">
-          <ChatHeader
-            titulo={producto?.nombre ?? 'Consulta'}
-            subtitulo="Chat en tiempo real"
-          />
+          <ChatHeader titulo={producto?.nombre ?? 'Consulta'} subtitulo="Chat en tiempo real" />
         </View>
         <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
       </View>
 
       {producto && <PinnedProductBanner producto={producto} />}
-      {errorProducto && <Text className="px-4 text-rosa">{errorProducto}</Text>}
-      {error && <Text className="px-4 text-rosa">{error}</Text>}
+      {errorProducto && <Text className="mx-4 mt-2 text-rosa">{errorProducto}</Text>}
+      {error && <Text className="mx-4 mt-2 text-rosa">{error}</Text>}
 
       {cargando ? (
         <View className="flex-1 items-center justify-center">

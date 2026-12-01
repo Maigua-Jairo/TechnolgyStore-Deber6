@@ -4,18 +4,14 @@ export interface PerfilRemoto {
   id: string;
   nombre: string;
   role: 'client' | 'seller';
+  email?: string;
 }
 
 export class SupabaseAuthDataSource {
   async iniciarSesion(email: string, password: string): Promise<PerfilRemoto> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      if (error.message.toLowerCase().includes('invalid login credentials')) {
-        throw new Error(
-          'Supabase rechazó el acceso. Si el correo y la contraseña son correctos, verifica que la URL y la clave configuradas pertenezcan al proyecto donde está registrada la cuenta.',
-        );
-      }
 
+    if (error) {
       throw new Error(`Supabase no pudo iniciar sesión: ${error.message}`);
     }
 
@@ -23,7 +19,8 @@ export class SupabaseAuthDataSource {
       throw new Error('Supabase no devolvió un usuario después del inicio de sesión.');
     }
 
-    return this.obtenerPerfil(data.user.id);
+    const perfil = await this.obtenerPerfil(data.user.id);
+    return { ...perfil, email: data.user.email ?? undefined };
   }
 
   async cerrarSesion(): Promise<void> {
@@ -32,12 +29,15 @@ export class SupabaseAuthDataSource {
       throw new Error(`Supabase no pudo cerrar la sesión: ${error.message}`);
     }
   }
-
   async obtenerPerfilActual(): Promise<PerfilRemoto | null> {
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
+    if (error) {
+      throw new Error(`Supabase no pudo obtener la sesión actual: ${error.message}`);
+    }
     if (!data.user) return null;
 
-    return this.obtenerPerfil(data.user.id);
+    const perfil = await this.obtenerPerfil(data.user.id);
+    return { ...perfil, email: data.user.email ?? undefined };
   }
 
   private async obtenerPerfil(id: string): Promise<PerfilRemoto> {
@@ -47,8 +47,14 @@ export class SupabaseAuthDataSource {
       .eq('id', id)
       .single();
 
-    if (error || !data) {
-      throw new Error('No se encontró el perfil del usuario');
+    if (error) {
+      throw new Error(`No se pudo cargar el perfil [${error.code}]: ${error.message}`);
+    }
+    if (!data) {
+      throw new Error('Supabase no devolvió el perfil solicitado.');
+    }
+    if (data.role !== 'client' && data.role !== 'seller') {
+      throw new Error('El perfil tiene un rol no válido.');
     }
 
     return data as PerfilRemoto;

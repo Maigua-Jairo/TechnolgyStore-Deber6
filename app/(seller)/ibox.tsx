@@ -42,13 +42,14 @@ export default function SellerDashboard() {
           <Text className="text-2xl font-extrabold text-texto" style={{ letterSpacing: 1.5 }}>
             NEXUS GEAR
           </Text>
-
           <Pressable
+            onPress={() => router.push('/perfil')}
             className="h-[52px] w-[52px] items-center justify-center rounded-full"
             style={{
               backgroundColor: ROSA,
               boxShadow: `0px 0px 18px 3px ${ROSA}`,
             }}
+            accessibilityRole="button"
             accessibilityLabel="Perfil"
           >
             <IconoPerfil color="#FFFFFF" />

@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 interface Props {
   radio?: number;   // tamaño de cada hexágono en píxeles
   color?: string;
+  opacidad?: number;
 }
 
 // Genera el trazo de todos los hexágonos en un solo string SVG
@@ -37,7 +38,11 @@ function construirRejilla(ancho: number, alto: number, radio: number): string {
   return partes.join(' ');
 }
 
-export function HexGrid({ radio = 28, color = '#00F5D4' }: Props) {
+export function HexGrid({
+  radio = 28,
+  color = '#00F5D4',
+  opacidad = 0.08,
+}: Props) {
   const { width, height } = useWindowDimensions();
 
   // Solo se recalcula si cambia el tamaño de la pantalla
@@ -49,7 +54,7 @@ export function HexGrid({ radio = 28, color = '#00F5D4' }: Props) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width={width} height={height}>
-        <Path d={trazo} stroke={color} strokeWidth={1} fill="none" opacity={0.08} />
+        <Path d={trazo} stroke={color} strokeWidth={1} fill="none" opacity={opacidad} />
       </Svg>
     </View>
   );
