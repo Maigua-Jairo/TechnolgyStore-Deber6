@@ -21,8 +21,8 @@ export function ChatHeader({ titulo, subtitulo }: Props) {
         <IconoFlechaAtras />
       </Pressable>
 
-      <View className="flex-1 items-center">
-        <Text className="text-xl font-extrabold text-texto">{titulo}</Text>
+      <View className="min-w-0 flex-1 items-center">
+        <Text className="text-center text-xl font-extrabold text-texto">{titulo}</Text>
         <View className="mt-1 flex-row items-center gap-2">
           <View
             className="h-2.5 w-2.5 rounded-full bg-acento"

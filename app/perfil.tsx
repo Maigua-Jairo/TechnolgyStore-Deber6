@@ -2,8 +2,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'rea
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../src/presentation/hooks/useAuth';
-import { HexGrid } from '../src/presentation/components/common/HexGrid';
-import { AnimatedBackground } from '../src/presentation/components/common/AnimatedBackground';
+import { ScreenBackground } from '../src/presentation/components/common/ScreenBackground';
 import { InfoRow } from '../src/presentation/components/common/profile/InfoRow';
 import {
   IconoCorreo,
@@ -22,7 +21,10 @@ export default function PerfilScreen() {
 
   if (cargando) {
     return (
-      <View className="flex-1 items-center justify-center bg-fondo">
+      <View
+        className="flex-1 items-center justify-center bg-fondo"
+        style={{ backgroundColor: '#090A0F' }}
+      >
         <ActivityIndicator color={ACENTO} />
       </View>
     );
@@ -55,9 +57,11 @@ export default function PerfilScreen() {
   }
 
   return (
-    <View className="flex-1 bg-fondo" style={{ paddingTop: insets.top + 8 }}>
-      <HexGrid />
-      <AnimatedBackground />
+    <View
+      className="flex-1 bg-fondo"
+      style={{ paddingTop: insets.top + 8, backgroundColor: '#090A0F' }}
+    >
+      <ScreenBackground />
 
       <View className="flex-row items-center justify-between px-4">
         <Pressable
@@ -73,13 +77,22 @@ export default function PerfilScreen() {
         <View className="h-12 w-12" />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 16, alignItems: 'stretch' }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 24,
+          paddingBottom: insets.bottom + 24,
+          gap: 16,
+          alignItems: 'stretch',
+        }}
+      >
         {/* Avatar con halo */}
         <View className="items-center gap-4">
           <View
             className="h-44 w-44 items-center justify-center rounded-full bg-superficie"
             style={{
-              borderWidth: 4,
+              borderWidth: 3,
               borderColor: colorRol,
               boxShadow: `0px 0px 28px 6px ${colorRol}`,
             }}

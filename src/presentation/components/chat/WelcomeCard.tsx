@@ -6,7 +6,7 @@ const ACENTO = '#00F5D4';
 export function WelcomeCard() {
   return (
     <View
-      className="mx-6 items-center gap-4 rounded-3xl border bg-superficie p-6"
+      className="mx-4 items-center gap-4 rounded-3xl border-2 bg-superficie p-6"
       style={{ borderColor: '#2A2D3A' }}
     >
       <View style={{ boxShadow: `0px 0px 22px 4px ${ACENTO}` }}>

@@ -27,11 +27,11 @@ export function SegmentedTabs<T extends string>({ opciones, valor, onChange }: P
             style={{
               borderWidth: 2,
               borderColor: activa ? ACENTO : 'transparent',
-              backgroundColor: activa ? '#090A0F' : 'transparent',
+              backgroundColor: activa ? ACENTO : 'transparent',
               boxShadow: activa ? `0px 0px 14px 1px ${ACENTO}` : 'none',
             }}
           >
-            <Text className={`text-base ${activa ? 'font-bold text-texto' : 'text-muted'}`}>
+            <Text className={`text-base ${activa ? 'font-bold text-fondo' : 'text-muted'}`}>
               {opcion.etiqueta}
             </Text>
           </Pressable>

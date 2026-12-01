@@ -1,7 +1,8 @@
 import { MediaInvalidaError } from '../../domain/errors/DomainErrors';
 import type { ImagenLocal } from '../../domain/repositories/MediaRepository';
 import { supabase } from './SupabaseClient';
-
+import * as FileSystem from 'expo-file-system/legacy';
+import { decode } from 'base64-arraybuffer';
 const BUCKET = 'chat-media';
 const FORMATOS_IMAGEN: Record<string, string> = {
   'image/avif': 'avif',
@@ -41,21 +42,22 @@ function obtenerMimeType(imagen: ImagenLocal): string {
 export class SupabaseMediaDataSource {
   async subirImagen(salaId: string, imagen: ImagenLocal): Promise<string> {
     const mimeType = obtenerMimeType(imagen);
-    const respuesta = await fetch(imagen.uri);
-    const bytes = await respuesta.arrayBuffer();
-    if (bytes.byteLength === 0) throw new MediaInvalidaError();
+    const base64 = await FileSystem.readAsStringAsync(imagen.uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
 
-    const extension = FORMATOS_IMAGEN[mimeType];
-    const identificador = Math.random().toString(36).slice(2, 10);
-    const ruta = `${salaId}/${Date.now()}-${identificador}.${extension}`;
+    const bytes = decode(base64);
+    if (bytes.byteLength === 0) {
+      throw new Error('La imagen seleccionada está vacía');
+    }
+
+    const ruta = `${salaId}/${Date.now()}.${FORMATOS_IMAGEN[mimeType]}`;
 
     const { error } = await supabase.storage
       .from(BUCKET)
-      .upload(ruta, bytes, { contentType: mimeType });
+      .upload(ruta, bytes, { contentType: mimeType, upsert: false });
 
-    if (error) {
-      throw new Error(`No se pudo subir la imagen [${error.name}]: ${error.message}`);
-    }
+    if (error) throw new Error('No se pudo subir la imagen');
 
     return supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
   }

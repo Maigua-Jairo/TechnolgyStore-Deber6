@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { RoleCombobox } from '../../src/presentation/components/common/RoleCombobox';
-import { AnimatedBackground } from '../../src/presentation/components/common/AnimatedBackground';
-import { HexGrid } from '../../src/presentation/components/common/HexGrid';
+import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
 import { NeonInput } from '../../src/presentation/components/common/NeonInput';
 import { NeonButton } from '../../src/presentation/components/common/NeonButton';
 import { NexusLogo } from '../../src/presentation/components/common/NexusLogo';
 import { Role } from '../../src/domain/entities/User';
 
 export default function LoginScreen() {
+  const insets = useSafeAreaInsets();
   const { iniciarSesion, cargando, error, usuario } = useAuth();
   const [rol, setRol] = useState<Role>('client');
   const [email, setEmail] = useState('');
@@ -31,13 +32,19 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-fondo"
+      style={{ backgroundColor: '#090A0F' }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <HexGrid />
-      <AnimatedBackground />
+      <ScreenBackground />
 
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
+          paddingHorizontal: 20,
+          paddingTop: insets.top + 24,
+          paddingBottom: insets.bottom + 24,
+        }}
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-center gap-2">

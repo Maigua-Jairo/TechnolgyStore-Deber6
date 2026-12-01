@@ -9,6 +9,7 @@ import { Categoria, Product } from '../../src/domain/entities/Product';
 import { ProductCard } from '../../src/presentation/components/catalog/ProductCard';
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
 import { IconoPerfil } from '../../src/presentation/components/common/Iconos';
+import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
 
 const ACENTO = '#00F5D4';
 
@@ -62,7 +63,15 @@ export default function CatalogScreen() {
   }
 
   return (
-    <View className="flex-1 gap-5 bg-fondo px-4" style={{ paddingTop: insets.top + 12 }}>
+    <View
+      className="flex-1 gap-5 bg-fondo px-4"
+      style={{
+        paddingTop: insets.top + 12,
+        paddingBottom: insets.bottom,
+        backgroundColor: '#090A0F',
+      }}
+    >
+      <ScreenBackground />
       {/* Encabezado */}
       <View className="flex-row items-center justify-between">
         <Text className="text-2xl font-extrabold text-texto" style={{ letterSpacing: 1.5 }}>
@@ -87,8 +96,8 @@ export default function CatalogScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 10 }}
-            style={{ flexGrow: 0 }}
+            contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingVertical: 16 }}
+            style={{ flexGrow: 0, marginHorizontal: -16, backgroundColor: 'transparent' }}
           >
             {CATEGORIAS.map((opcion) => {
               const activa = categoria === opcion.valor;
@@ -129,7 +138,7 @@ export default function CatalogScreen() {
               data={productos}
               keyExtractor={(p) => p.id}
               className="flex-1"
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
               ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
               ListEmptyComponent={
                 <Text className="p-5 text-center text-muted">

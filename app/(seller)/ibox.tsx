@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useInbox } from '../../src/presentation/hooks/useInbox';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
-import { HexGrid } from '../../src/presentation/components/common/HexGrid';
+import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
 import { IconoPerfil, IconoSubir } from '../../src/presentation/components/common/Iconos';
 import { SellerChatCard } from '../../src/presentation/components/seller/SellerChatCard';
@@ -33,8 +33,15 @@ export default function SellerDashboard() {
   }
 
   return (
-    <View className="flex-1 bg-fondo" style={{ paddingTop: insets.top + 12 }}>
-      <HexGrid />
+    <View
+      className="flex-1 bg-fondo"
+      style={{
+        paddingTop: insets.top + 12,
+        paddingBottom: insets.bottom,
+        backgroundColor: '#090A0F',
+      }}
+    >
+      <ScreenBackground />
 
       <View className="flex-1 gap-5 px-4">
         {/* Encabezado: título y perfil */}
@@ -89,7 +96,7 @@ export default function SellerDashboard() {
               data={inbox.salas}
               keyExtractor={(s) => s.id}
               className="flex-1"
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
               ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
               ListEmptyComponent={
                 <Text className="p-5 text-center text-muted">
@@ -118,7 +125,7 @@ export default function SellerDashboard() {
             data={catalogo.productos}
             keyExtractor={(p) => p.id}
             className="flex-1"
-            contentContainerStyle={{ paddingBottom: 24 }}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             renderItem={({ item }) => <SellerProductRow producto={item} />}
           />
