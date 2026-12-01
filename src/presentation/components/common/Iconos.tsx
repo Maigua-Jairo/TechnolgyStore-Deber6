@@ -73,3 +73,25 @@ export function IconoChatBienvenida({ size = 72, color = '#00F5D4' }: IconoProps
     </Svg>
   );
 }
+export function IconoPerfil({ size = 26, color = '#090A0F' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx="12" cy="8" r="4" fill={color} />
+      <Path d="M4 21C4 16.5 7.5 14 12 14C16.5 14 20 16.5 20 21Z" fill={color} />
+    </Svg>
+  );
+}
+
+export function IconoSubir({ size = 22, color = '#FF2A85' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 16V4M7 9l5-5 5 5M4 20h16"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

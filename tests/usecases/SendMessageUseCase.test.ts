@@ -66,4 +66,18 @@ describe('SendMessageUseCase', () => {
 
     expect(repo.enviados).toHaveLength(0);
   });
+
+  it('rechaza URLs HTTPS malformadas', async () => {
+    const repo = new FakeChatRepository();
+    const caso = new SendMessageUseCase(repo);
+
+    await expect(
+      caso.ejecutar('sala-1', 'cliente-1', {
+        tipo: 'sticker',
+        mediaUrl: 'https://',
+      }),
+    ).rejects.toBeInstanceOf(MediaInvalidaError);
+
+    expect(repo.enviados).toHaveLength(0);
+  });
 });

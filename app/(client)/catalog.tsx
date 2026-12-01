@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
@@ -9,6 +8,7 @@ import { getOrCreateRoomUseCase } from '../../src/di/container';
 import { Categoria, Product } from '../../src/domain/entities/Product';
 import { ProductCard } from '../../src/presentation/components/catalog/ProductCard';
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
+import { IconoPerfil } from '../../src/presentation/components/common/Iconos';
 
 const ACENTO = '#00F5D4';
 
@@ -33,14 +33,6 @@ const VISTAS: { valor: Vista; etiqueta: string }[] = [
   { valor: 'chats', etiqueta: 'Chats' },
 ];
 
-function IconoPerfil() {
-  return (
-    <Svg width={26} height={26} viewBox="0 0 24 24">
-      <Circle cx="12" cy="8" r="4" fill="#090A0F" />
-      <Path d="M4 21C4 16.5 7.5 14 12 14C16.5 14 20 16.5 20 21Z" fill="#090A0F" />
-    </Svg>
-  );
-}
 
 export default function CatalogScreen() {
   const insets = useSafeAreaInsets();

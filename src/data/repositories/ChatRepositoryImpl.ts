@@ -1,8 +1,10 @@
 import type { ChatRepository } from '../../domain/repositories/ChatRepository';
 import type { ChatRoom } from '../../domain/entities/ChatRoom';
+import type { ResumenSala } from '../../domain/entities/ResumenSala';
 import type { ContenidoMensaje, Message } from '../../domain/entities/Message';
 import type { ChatDataSource, NuevoMensajeRemoto } from '../contracts/ChatDataSource';
-import { aMensaje, aSala } from '../mappers/MessageMapper';
+import { aMensaje } from '../mappers/MessageMapper';
+import { aResumen, aSala } from '../mappers/RoomMapper';
 
 export class ChatRepositoryImpl implements ChatRepository {
   constructor(private readonly datasource: ChatDataSource) {}
@@ -11,9 +13,9 @@ export class ChatRepositoryImpl implements ChatRepository {
     return aSala(await this.datasource.obtenerOCrearSala(productId, clienteId));
   }
 
-  async obtenerSalasDelVendedor(vendedorId: string): Promise<ChatRoom[]> {
-    const salas = await this.datasource.obtenerSalasDelVendedor(vendedorId);
-    return salas.map(aSala);
+  async obtenerSalasDelVendedor(vendedorId: string): Promise<ResumenSala[]> {
+    const remotas = await this.datasource.obtenerSalasDelVendedor(vendedorId);
+    return remotas.map(aResumen);
   }
 
   async obtenerMensajes(roomId: string): Promise<Message[]> {

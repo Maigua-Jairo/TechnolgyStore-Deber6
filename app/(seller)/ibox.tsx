@@ -1,57 +1,128 @@
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useInbox } from '../../src/presentation/hooks/useInbox';
-import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
+import { useCatalog } from '../../src/presentation/hooks/useCatalog';
+import { HexGrid } from '../../src/presentation/components/common/HexGrid';
+import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
+import { IconoPerfil, IconoSubir } from '../../src/presentation/components/common/Iconos';
+import { SellerChatCard } from '../../src/presentation/components/seller/SellerChatCard';
+import { SellerProductRow } from '../../src/presentation/components/seller/SellerProductRow';
 
-export default function InboxScreen() {
-  const { usuario, cerrarSesion, cargando: authCargando } = useAuth();
-  const { salas, productos, cargando, error, reintentar } = useInbox(usuario?.id ?? '');
+const ROSA = '#FF2A85';
+
+type Vista = 'productos' | 'chats';
+
+const VISTAS: { valor: Vista; etiqueta: string }[] = [
+  { valor: 'productos', etiqueta: 'Mis Productos' },
+  { valor: 'chats', etiqueta: 'Chats' },
+];
+
+export default function SellerDashboard() {
+  const insets = useSafeAreaInsets();
+  const { usuario } = useAuth();
+  const inbox = useInbox(usuario?.id ?? '');
+  const catalogo = useCatalog();
+  const [vista, setVista] = useState<Vista>('chats');
+
+  function subirProducto() {
+    // Pendiente: el formulario de alta de productos se implementa en la siguiente iteración
+    Alert.alert('Próximamente', 'El alta de productos estará disponible pronto.');
+  }
 
   return (
-    <View className="flex-1 bg-fondo p-4">
-      <View className="flex-row items-center justify-between">
-        <Text className="mb-4 text-2xl font-extrabold text-texto">Consultas activas</Text>
-        <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
-      </View>
+    <View className="flex-1 bg-fondo" style={{ paddingTop: insets.top + 12 }}>
+      <HexGrid />
 
-      {cargando ? (
-        <View className="flex-1 items-center justify-center gap-3 bg-fondo">
-          <ActivityIndicator colorClassName="accent-acento" />
-        </View>
-      ) : error ? (
-        <View className="flex-1 items-center justify-center gap-3 bg-fondo">
-          <Text className="text-rosa">{error}</Text>
-          <Pressable className="rounded-xl bg-acento p-3" onPress={reintentar}>
-            <Text className="font-bold text-fondo">Reintentar</Text>
+      <View className="flex-1 gap-5 px-4">
+        {/* Encabezado: título y perfil */}
+        <View className="flex-row items-center justify-between">
+          <Text className="text-2xl font-extrabold text-texto" style={{ letterSpacing: 1.5 }}>
+            NEXUS GEAR
+          </Text>
+
+          <Pressable
+            className="h-[52px] w-[52px] items-center justify-center rounded-full"
+            style={{
+              backgroundColor: ROSA,
+              boxShadow: `0px 0px 18px 3px ${ROSA}`,
+            }}
+            accessibilityLabel="Perfil"
+          >
+            <IconoPerfil color="#FFFFFF" />
           </Pressable>
         </View>
-      ) : (
-        <FlatList
-          data={salas}
-          keyExtractor={(s) => s.id}
-          className="flex-1"
-          ListEmptyComponent={
-            <Text className="mt-10 text-center text-muted">Aún no tienes consultas de clientes</Text>
-          }
-          renderItem={({ item }) => (
-            <Pressable
-              className="mb-3 rounded-2xl border-l-[3px] border-acento bg-superficie p-4"
-              onPress={() =>
-                router.push({
-                  pathname: '/chat/[roomId]',
-                  params: { roomId: item.id, productoId: item.productId },
-                })
+
+        <SegmentedTabs opciones={VISTAS} valor={vista} onChange={setVista} />
+
+        <Pressable
+          onPress={subirProducto}
+          className="flex-row items-center gap-3 self-start rounded-2xl border-2 px-5 py-3 active:opacity-80"
+          style={{
+            borderColor: ROSA,
+            boxShadow: `0px 0px 14px 1px ${ROSA}`,
+          }}
+        >
+          <IconoSubir color={ROSA} />
+          <Text className="text-base font-bold" style={{ color: ROSA }}>
+            Subir Producto
+          </Text>
+        </Pressable>
+
+        {vista === 'chats' ? (
+          inbox.cargando ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator color={ROSA} />
+            </View>
+          ) : inbox.error ? (
+            <View className="flex-1 items-center justify-center gap-3">
+              <Text className="text-center text-rosa">{inbox.error}</Text>
+              <Pressable onPress={inbox.reintentar}>
+                <Text className="font-bold text-acento">Reintentar</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <FlatList
+              data={inbox.salas}
+              keyExtractor={(s) => s.id}
+              className="flex-1"
+              contentContainerStyle={{ paddingBottom: 24 }}
+              ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+              ListEmptyComponent={
+                <Text className="p-5 text-center text-muted">
+                  Aún no tienes consultas de clientes.
+                </Text>
               }
-            >
-              <Text className="text-base font-bold text-texto" numberOfLines={1}>
-                {productos.get(item.productId)?.nombre ?? 'Producto'}
-              </Text>
-              <Text className="mt-1 text-[13px] text-muted">Toca para responder</Text>
-            </Pressable>
-          )}
-        />
-      )}
+              renderItem={({ item }) => (
+                <SellerChatCard
+                  sala={item}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/chat/[roomId]',
+                      params: { roomId: item.id, productoId: item.productoId },
+                    })
+                  }
+                />
+              )}
+            />
+          )
+        ) : catalogo.cargando ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator color={ROSA} />
+          </View>
+        ) : (
+          <FlatList
+            data={catalogo.productos}
+            keyExtractor={(p) => p.id}
+            className="flex-1"
+            contentContainerStyle={{ paddingBottom: 24 }}
+            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            renderItem={({ item }) => <SellerProductRow producto={item} />}
+          />
+        )}
+      </View>
     </View>
   );
 }

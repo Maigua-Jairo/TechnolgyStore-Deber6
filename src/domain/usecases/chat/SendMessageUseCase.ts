@@ -1,6 +1,6 @@
 import { MediaInvalidaError, MensajeVacioError } from '../../errors/DomainErrors';
-import { ChatRepository } from '../../repositories/ChatRepository';
-import { ContenidoMensaje } from '../../entities/Message';
+import type { ChatRepository } from '../../repositories/ChatRepository';
+import type { ContenidoMensaje } from '../../entities/Message';
 
 export class SendMessageUseCase {
   constructor(private readonly chat: ChatRepository) {}
@@ -13,8 +13,14 @@ export class SendMessageUseCase {
       return;
     }
 
-    // Regla: solo aceptamos URLs seguras para stickers e imágenes
-    if (!contenido.mediaUrl.startsWith('https://')) {
+    let url: URL;
+    try {
+      url = new URL(contenido.mediaUrl);
+    } catch {
+      throw new MediaInvalidaError();
+    }
+
+    if (url.protocol !== 'https:' || !url.hostname) {
       throw new MediaInvalidaError();
     }
     await this.chat.enviarMensaje(roomId, autorId, contenido);

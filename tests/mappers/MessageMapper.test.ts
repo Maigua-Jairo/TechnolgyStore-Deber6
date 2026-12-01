@@ -1,5 +1,5 @@
 import { aMensaje } from '../../src/data/mappers/MessageMapper';
-import { MensajeRemoto } from '../../src/data/contracts/ChatDataSource';
+import type { MensajeRemoto } from '../../src/data/contracts/ChatDataSource';
 
 const mensajeRemoto: MensajeRemoto = {
   id: 'mensaje-1',
