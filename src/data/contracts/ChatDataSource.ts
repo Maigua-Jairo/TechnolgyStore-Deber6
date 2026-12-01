@@ -33,4 +33,4 @@ export interface ChatDataSource {
   obtenerMensajes(salaId: string): Promise<MensajeRemoto[]>;
   insertarMensaje(salaId: string, autorId: string, payload: NuevoMensajeRemoto): Promise<void>;
   suscribirse(salaId: string, onNuevo: (mensaje: MensajeRemoto) => void): () => void;
-}
+} 

@@ -17,17 +17,33 @@ export function RoleCombobox({ valor, onChange }: Props) {
   const seleccionada = OPCIONES.find((o) => o.valor === valor)!;
 
   return (
-    <View className="z-10 w-full">
+    <View
+      className="w-full"
+      style={{ zIndex: abierto ? 20 : 1, elevation: abierto ? 10 : 0 }}
+    >
       <Pressable
         className="flex-row items-center justify-between rounded-xl border border-acento bg-superficie p-3.5"
-        onPress={() => setAbierto(!abierto)}
+        onPress={() => setAbierto((actual) => !actual)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: abierto }}
       >
         <Text className="text-base text-texto">{seleccionada.etiqueta}</Text>
         <Text className="text-acento">{abierto ? '▲' : '▼'}</Text>
       </Pressable>
 
       {abierto && (
-        <View className="mt-1.5 overflow-hidden rounded-xl border border-acento bg-superficie">
+        <View
+          className="overflow-hidden rounded-xl border border-acento bg-superficie"
+          style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+            marginTop: 6,
+            zIndex: 20,
+            elevation: 12,
+          }}
+        >
           {OPCIONES.map((opcion) => (
             <Pressable
               key={opcion.valor}

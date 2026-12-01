@@ -8,9 +8,11 @@
     "scheme": "technologystorechat",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.maiguajairo.technologystorechat",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.maiguajairo.technologystorechat",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

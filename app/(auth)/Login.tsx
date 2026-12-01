@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { RoleCombobox } from '../../src/presentation/components/common/RoleCombobox';
 import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
+import { AuthTransition } from '../../src/presentation/components/common/AuthTransition';
 import { NeonInput } from '../../src/presentation/components/common/NeonInput';
 import { NeonButton } from '../../src/presentation/components/common/NeonButton';
 import { NexusLogo } from '../../src/presentation/components/common/NexusLogo';
@@ -16,12 +17,28 @@ export default function LoginScreen() {
   const [rol, setRol] = useState<Role>('client');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [inicioSolicitado, setInicioSolicitado] = useState(false);
 
   async function onIngresar() {
-    await iniciarSesion(rol, email.trim(), password);
+    setInicioSolicitado(true);
+    const inicioCorrecto = await iniciarSesion(rol, email.trim(), password);
+    if (!inicioCorrecto) setInicioSolicitado(false);
   }
 
   if (usuario) {
+    if (inicioSolicitado) {
+      return (
+        <AuthTransition
+          mensaje="Iniciando sesión..."
+          onComplete={() =>
+            router.replace(
+              usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/ibox',
+            )
+          }
+        />
+      );
+    }
+
     return (
       <Redirect
         href={usuario.role === 'client' ? '/(client)/catalog' : '/(seller)/ibox'}

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   KeyboardAvoidingView,
@@ -16,6 +15,7 @@ import { useChatRoom } from '../../src/presentation/hooks/useChatRoom';
 import { getProductUseCase } from '../../src/di/container';
 import { Product } from '../../src/domain/entities/Product';
 import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
+import { GamingLoader } from '../../src/presentation/components/common/GamingLoader';
 import { ChatHeader } from '../../src/presentation/components/chat/ChatHeader';
 import { PinnedProductBanner } from '../../src/presentation/components/chat/PinnedProductBanner';
 import { WelcomeCard } from '../../src/presentation/components/chat/WelcomeCard';
@@ -35,6 +35,7 @@ export default function ChatRoomScreen() {
   const [producto, setProducto] = useState<Product | null>(null);
   const [errorProducto, setErrorProducto] = useState<string | null>(null);
   const [stickersAbiertos, setStickersAbiertos] = useState(false);
+  const [animacionListaCargada, setAnimacionListaCargada] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -100,10 +101,16 @@ export default function ChatRoomScreen() {
       </View>
 
       <View className="mt-4 flex-1">
-        {cargando ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color="#00F5D4" />
-          </View>
+        {cargando || !animacionListaCargada ? (
+          <GamingLoader
+            mensaje="Cargando mensajes..."
+            color="#00F5D4"
+            onLoaded={() => setAnimacionListaCargada(true)}
+            onFailure={(mensaje) => {
+              setAnimacionListaCargada(true);
+              Alert.alert('Animación no disponible', mensaje);
+            }}
+          />
         ) : error ? (
           <View className="flex-1 items-center justify-center px-6">
             <Text className="text-center text-rosa">{error}</Text>

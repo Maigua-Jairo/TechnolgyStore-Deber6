@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
@@ -10,6 +10,7 @@ import { ProductCard } from '../../src/presentation/components/catalog/ProductCa
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
 import { IconoPerfil } from '../../src/presentation/components/common/Iconos';
 import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
+import { GamingLoader } from '../../src/presentation/components/common/GamingLoader';
 
 const ACENTO = '#00F5D4';
 
@@ -41,13 +42,14 @@ export default function CatalogScreen() {
   const { productos, cargando, error, reintentar, seleccionarCategoria, categoria } = useCatalog();
   const [vista, setVista] = useState<Vista>('catalogo');
   const [creandoSala, setCreandoSala] = useState<string | null>(null);
+  const [animacionListaCargada, setAnimacionListaCargada] = useState(false);
 
   async function consultarProducto(producto: Product) {
     if (!usuario || creandoSala) return;
 
     setCreandoSala(producto.id);
     try {
-      const sala = await getOrCreateRoomUseCase.ejecutar(producto.id, usuario);
+     const sala = await getOrCreateRoomUseCase.ejecutar(producto, usuario);
       router.push({
         pathname: '/chat/[roomId]',
         params: { roomId: sala.id, productoId: producto.id },
@@ -119,19 +121,24 @@ export default function CatalogScreen() {
             })}
           </ScrollView>
 
-          {error && (
+          {cargando || !animacionListaCargada ? (
+            <View className="flex-1">
+              <GamingLoader
+                mensaje="Cargando productos..."
+                color={ACENTO}
+                onLoaded={() => setAnimacionListaCargada(true)}
+                onFailure={(mensaje) => {
+                  setAnimacionListaCargada(true);
+                  Alert.alert('Animación no disponible', mensaje);
+                }}
+              />
+            </View>
+          ) : error ? (
             <View className="items-center gap-2.5 p-5">
               <Text className="text-center text-rosa">{error}</Text>
               <Pressable onPress={reintentar}>
                 <Text className="font-bold text-acento">Reintentar</Text>
               </Pressable>
-            </View>
-          )}
-
-          {cargando ? (
-            <View className="flex-1 items-center justify-center gap-2.5">
-              <ActivityIndicator color={ACENTO} />
-              <Text className="text-center text-muted">Cargando productos...</Text>
             </View>
           ) : (
             <FlatList

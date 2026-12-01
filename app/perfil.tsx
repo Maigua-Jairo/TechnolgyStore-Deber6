@@ -1,8 +1,10 @@
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../src/presentation/hooks/useAuth';
 import { ScreenBackground } from '../src/presentation/components/common/ScreenBackground';
+import { AuthTransition } from '../src/presentation/components/common/AuthTransition';
 import { InfoRow } from '../src/presentation/components/common/profile/InfoRow';
 import {
   IconoCorreo,
@@ -18,6 +20,32 @@ const ROSA = '#FF2A85';
 export default function PerfilScreen() {
   const insets = useSafeAreaInsets();
   const { usuario, cargando, cerrarSesion } = useAuth();
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
+
+  async function completarCierreSesion() {
+    try {
+      await cerrarSesion();
+      router.dismissAll();
+      router.replace('/(auth)/Login');
+    } catch (e) {
+      setCerrandoSesion(false);
+      Alert.alert(
+        'No se pudo cerrar sesión',
+        e instanceof Error ? e.message : 'Intenta nuevamente.',
+      );
+    }
+  }
+
+  if (cerrandoSesion) {
+    return (
+      <AuthTransition
+        mensaje="Cerrando sesión..."
+        onComplete={() => {
+          void completarCierreSesion();
+        }}
+      />
+    );
+  }
 
   if (cargando) {
     return (
@@ -43,18 +71,6 @@ export default function PerfilScreen() {
     .map((parte) => parte.charAt(0))
     .join('')
     .toUpperCase();
-
-  async function salir() {
-    try {
-      await cerrarSesion();
-      router.replace('/(auth)/Login');
-    } catch (e) {
-      Alert.alert(
-        'No se pudo cerrar sesión',
-        e instanceof Error ? e.message : 'Intenta nuevamente.',
-      );
-    }
-  }
 
   return (
     <View
@@ -136,7 +152,7 @@ export default function PerfilScreen() {
         </View>
 
         <Pressable
-          onPress={salir}
+          onPress={() => setCerrandoSesion(true)}
           className="mt-6 flex-row items-center justify-center gap-3 rounded-2xl border-2 p-4 active:opacity-80"
           style={{
             borderColor: ROSA,

@@ -1,4 +1,5 @@
 import { supabase } from './SupabaseClient';
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 
 export interface PerfilRemoto {
   id: string;
@@ -32,6 +33,7 @@ export class SupabaseAuthDataSource {
   async obtenerPerfilActual(): Promise<PerfilRemoto | null> {
     const { data, error } = await supabase.auth.getUser();
     if (error) {
+      if (isAuthSessionMissingError(error)) return null;
       throw new Error(`Supabase no pudo obtener la sesión actual: ${error.message}`);
     }
     if (!data.user) return null;

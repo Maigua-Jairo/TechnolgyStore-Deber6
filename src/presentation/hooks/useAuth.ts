@@ -35,8 +35,10 @@ export function useAuth() {
     try {
       const user = await loginUseCase.ejecutar(rol, email, password);
       setUsuario(user);
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error desconocido');
+      return false;
     } finally {
       setCargando(false);
     }

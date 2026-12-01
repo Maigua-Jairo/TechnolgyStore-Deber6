@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { IconoEmoji, IconoEnviar, IconoImagen } from '../common/Iconos';
+import { IconoEmoji, IconoEnviar, IconoClip } from '../common/Iconos';
 
 const ACENTO = '#00F5D4';
 
@@ -27,54 +27,53 @@ export function ChatInputBar({
   }
 
   return (
-    <View className="flex-row items-end gap-3 px-4 pb-4 pt-2">
+    <View className="flex-row items-center gap-3 px-3 pb-3 pt-2">
+      {/* Píldora compacta: una sola línea, altura fija */}
       <View
-        className="flex-1 flex-row items-end rounded-full border bg-superficie px-2 py-1.5"
-        style={{ borderColor: stickersAbiertos ? ACENTO : '#2A2D3A' }}
+        className="h-[52px] flex-1 flex-row items-center rounded-full bg-superficie px-2"
+        style={{ borderWidth: 1, borderColor: stickersAbiertos ? ACENTO : '#2A2D3A' }}
       >
         <Pressable
           onPress={onToggleStickers}
-          className="p-2.5"
-          accessibilityRole="button"
+          className="h-10 w-10 items-center justify-center"
           accessibilityLabel="Abrir stickers"
         >
-          <IconoEmoji color={stickersAbiertos ? ACENTO : '#9CA3AF'} />
-        </Pressable>
-
-        <Pressable
-          onPress={onAdjuntarImagen}
-          className="p-2.5"
-          accessibilityRole="button"
-          accessibilityLabel="Adjuntar imagen"
-        >
-          <IconoImagen />
+          <IconoEmoji color={stickersAbiertos ? ACENTO : '#9CA3AF'} size={22} />
         </Pressable>
 
         <TextInput
-          className="max-h-[120px] flex-1 px-2 py-2.5 text-base text-texto"
-          placeholder="Escribe tu consulta..."
+          className="flex-1 px-2 text-[15px] text-texto"
+          placeholder="Escribe tu consulta"
           placeholderTextColor="#6B7280"
           value={texto}
           onChangeText={setTexto}
-          onFocus={() => {
-            if (stickersAbiertos) onToggleStickers();
-          }}
-          multiline
+          onFocus={() => stickersAbiertos && onToggleStickers()}
+          onSubmitEditing={enviar}
+          returnKeyType="send"
+          multiline={false}
         />
+
+        <Pressable
+          onPress={onAdjuntarImagen}
+          className="h-10 w-10 items-center justify-center"
+          accessibilityLabel="Adjuntar imagen"
+        >
+          <IconoClip size={22} color="#9CA3AF" />
+        </Pressable>
       </View>
 
+      {/* Botón de enviar, separado de la píldora */}
       <Pressable
         onPress={enviar}
         disabled={!puedeEnviar}
-        accessibilityRole="button"
         accessibilityLabel="Enviar mensaje"
-        className="h-[52px] w-[52px] items-center justify-center rounded-full bg-acento"
+        className="h-12 w-12 items-center justify-center rounded-full bg-acento"
         style={{
-          boxShadow: `0px 0px 18px 3px ${ACENTO}`,
+          boxShadow: `0px 0px 16px 2px ${ACENTO}`,
           opacity: puedeEnviar ? 1 : 0.5,
         }}
       >
-        <IconoEnviar />
+        <IconoEnviar size={20} />
       </Pressable>
     </View>
   );

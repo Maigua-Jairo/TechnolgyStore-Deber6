@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useInbox } from '../../src/presentation/hooks/useInbox';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
 import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
+import { GamingLoader } from '../../src/presentation/components/common/GamingLoader';
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
 import { IconoPerfil, IconoSubir } from '../../src/presentation/components/common/Iconos';
 import { SellerChatCard } from '../../src/presentation/components/seller/SellerChatCard';
@@ -26,6 +27,12 @@ export default function SellerDashboard() {
   const inbox = useInbox(usuario?.id ?? '');
   const catalogo = useCatalog();
   const [vista, setVista] = useState<Vista>('chats');
+  const [animacionListaCargada, setAnimacionListaCargada] = useState(false);
+
+  function reportarErrorAnimacion(mensaje: string) {
+    setAnimacionListaCargada(true);
+    Alert.alert('Animación no disponible', mensaje);
+  }
 
   function subirProducto() {
     // Pendiente: el formulario de alta de productos se implementa en la siguiente iteración
@@ -80,10 +87,13 @@ export default function SellerDashboard() {
         </Pressable>
 
         {vista === 'chats' ? (
-          inbox.cargando ? (
-            <View className="flex-1 items-center justify-center">
-              <ActivityIndicator color={ROSA} />
-            </View>
+          inbox.cargando || !animacionListaCargada ? (
+            <GamingLoader
+              mensaje="Cargando conversaciones..."
+              color={ROSA}
+              onLoaded={() => setAnimacionListaCargada(true)}
+              onFailure={reportarErrorAnimacion}
+            />
           ) : inbox.error ? (
             <View className="flex-1 items-center justify-center gap-3">
               <Text className="text-center text-rosa">{inbox.error}</Text>
@@ -116,10 +126,13 @@ export default function SellerDashboard() {
               )}
             />
           )
-        ) : catalogo.cargando ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={ROSA} />
-          </View>
+        ) : catalogo.cargando || !animacionListaCargada ? (
+          <GamingLoader
+            mensaje="Cargando productos..."
+            color={ROSA}
+            onLoaded={() => setAnimacionListaCargada(true)}
+            onFailure={reportarErrorAnimacion}
+          />
         ) : (
           <FlatList
             data={catalogo.productos}

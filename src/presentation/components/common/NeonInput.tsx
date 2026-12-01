@@ -24,10 +24,16 @@ export function NeonInput({ etiqueta, style, onFocus, onBlur, ...props }: Props)
           setEnfocado(false);
           onBlur?.(e);
         }}
-        className="rounded-xl border bg-superficie p-4 text-base text-texto"
+        className="rounded-xl bg-superficie text-base text-texto"
         style={[
           {
+            height: 56,
+            borderWidth: 1,
             borderColor: enfocado ? ACENTO : '#2A2D3A',
+            paddingHorizontal: 16,
+            paddingVertical: 0,
+            textAlignVertical: 'center',
+            includeFontPadding: false,
             boxShadow: enfocado ? `0px 0px 14px 1px ${ACENTO}` : 'none',
           },
           style,
