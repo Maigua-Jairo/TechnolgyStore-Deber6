@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { RoleCombobox } from '../../src/presentation/components/common/RoleCombobox';
+import { AnimatedBackground } from '../../src/presentation/components/common/AnimatedBackground';
+import { HexGrid } from '../../src/presentation/components/common/HexGrid';
+import { NeonInput } from '../../src/presentation/components/common/NeonInput';
+import { NeonButton } from '../../src/presentation/components/common/NeonButton';
+import { NexusLogo } from '../../src/presentation/components/common/NexusLogo';
 import { Role } from '../../src/domain/entities/User';
 
 export default function LoginScreen() {
@@ -24,44 +29,53 @@ export default function LoginScreen() {
   }
 
   return (
-    <View className="flex-1 justify-center gap-4 bg-fondo p-6">
-      <Text className="text-3xl font-extrabold text-acento">Nexus Gear</Text>
-      <Text className="mb-2 text-base text-muted">Ingresa para continuar</Text>
+    <KeyboardAvoidingView
+      className="flex-1 bg-fondo"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <HexGrid />
+      <AnimatedBackground />
 
-      <RoleCombobox valor={rol} onChange={setRol} />
-
-      <TextInput
-        className="rounded-xl border border-superficie bg-superficie p-3.5 text-base text-texto"
-        placeholder="Correo"
-        placeholderTextColorClassName="accent-muted"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-
-      <TextInput
-        className="rounded-xl border border-superficie bg-superficie p-3.5 text-base text-texto"
-        placeholder="Contraseña"
-        placeholderTextColorClassName="accent-muted"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      {error && <Text className="text-rosa">{error}</Text>}
-
-      <Pressable
-        className="items-center rounded-xl bg-acento p-4 disabled:opacity-60"
-        onPress={onIngresar}
-        disabled={cargando}
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
+        keyboardShouldPersistTaps="handled"
       >
-        {cargando ? (
-          <ActivityIndicator colorClassName="accent-fondo" />
-        ) : (
-          <Text className="text-base font-bold text-fondo">Ingresar</Text>
-        )}
-      </Pressable>
-    </View>
+        <View className="items-center gap-2">
+          <NexusLogo size={120} />
+          <Text
+            className="text-4xl font-extrabold text-texto"
+            style={{ letterSpacing: 4 }}
+          >
+            NEXUS GEAR
+          </Text>
+          <Text className="text-lg font-bold text-acento">Tu setup, al instante</Text>
+        </View>
+
+        <View className="mt-10 gap-5">
+          <RoleCombobox valor={rol} onChange={setRol} />
+
+          <NeonInput
+            etiqueta="Correo electrónico"
+            placeholder="Correo electrónico"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+          />
+
+          <NeonInput
+            etiqueta="Contraseña"
+            placeholder="Contraseña"
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
+
+          {error && <Text className="text-rosa">{error}</Text>}
+
+          <NeonButton titulo="Ingresar" onPress={onIngresar} cargando={cargando} />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

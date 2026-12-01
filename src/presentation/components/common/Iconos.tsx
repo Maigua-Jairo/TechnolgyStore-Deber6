@@ -1,0 +1,75 @@
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+interface IconoProps {
+  size?: number;
+  color?: string;
+}
+
+export function IconoFlechaAtras({ size = 24, color = '#FFFFFF' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M19 12H5M11 6l-6 6 6 6"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function IconoEnviar({ size = 22, color = '#090A0F' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M2.5 11.2L21 3l-8.2 18.5-2.3-7.3z" fill={color} />
+    </Svg>
+  );
+}
+
+export function IconoEmoji({ size = 24, color = '#9CA3AF' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={2} />
+      <Circle cx="9" cy="10" r="1.2" fill={color} />
+      <Circle cx="15" cy="10" r="1.2" fill={color} />
+      <Path d="M8.5 14.5a4 4 0 007 0" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function IconoImagen({ size = 24, color = '#9CA3AF' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="3" width="18" height="18" rx="3" stroke={color} strokeWidth={2} />
+      <Circle cx="8.5" cy="8.5" r="1.5" fill={color} />
+      <Path d="M21 15l-5-5L5 21" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function IconoChatBienvenida({ size = 72, color = '#00F5D4' }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <Path
+        d="M14 22H50a6 6 0 016 6V48a6 6 0 01-6 6H30l-10 8v-8h-6a6 6 0 01-6-6V28a6 6 0 016-6z"
+        stroke={color}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <Circle cx="24" cy="38" r="2" fill={color} />
+      <Circle cx="32" cy="38" r="2" fill={color} />
+      <Circle cx="40" cy="38" r="2" fill={color} />
+      <Path
+        d="M56 38h4a6 6 0 016 6v10a6 6 0 01-6 6h-2v6l-8-6h-2"
+        stroke={color}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M64 8l1.5 4.5L70 14l-4.5 1.5L64 20l-1.5-4.5L58 14l4.5-1.5z"
+        fill={color}
+      />
+    </Svg>
+  );
+}

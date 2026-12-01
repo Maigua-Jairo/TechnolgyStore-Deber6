@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Message } from '../../domain/entities/Message';
-import { getMessagesUseCase, watchMessagesUseCase, sendMessageUseCase } from '../../di/container';
+import { Message, ContenidoMensaje } from '../../domain/entities/Message';
+import type { ImagenLocal } from '../../domain/repositories/MediaRepository';
+import {
+  getMessagesUseCase,
+  watchMessagesUseCase,
+  sendMessageUseCase,
+  enviarImagenUseCase,
+} from '../../di/container';
 
 export function useChatRoom(roomId: string, autorId: string) {
   const [mensajes, setMensajes] = useState<Message[]>([]);
@@ -10,7 +16,6 @@ export function useChatRoom(roomId: string, autorId: string) {
   useEffect(() => {
     let activo = true;
 
-    // 1. Suscribirse primero, para no perder mensajes que lleguen durante la carga
     const cancelar = watchMessagesUseCase.ejecutar(roomId, (nuevo) => {
       if (!activo) return;
       setMensajes((previos) =>
@@ -18,7 +23,6 @@ export function useChatRoom(roomId: string, autorId: string) {
       );
     });
 
-    // 2. Luego cargar el historial
     getMessagesUseCase
       .ejecutar(roomId)
       .then((historial) => {
@@ -37,13 +41,23 @@ export function useChatRoom(roomId: string, autorId: string) {
     };
   }, [roomId]);
 
-  async function enviar(texto: string) {
+  async function enviar(contenido: ContenidoMensaje) {
+    setError(null);
     try {
-      await sendMessageUseCase.ejecutar(roomId, autorId, texto);
+      await sendMessageUseCase.ejecutar(roomId, autorId, contenido);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo enviar');
     }
   }
 
-  return { mensajes, cargando, error, enviar };
+  async function enviarImagen(imagen: ImagenLocal) {
+    setError(null);
+    try {
+      await enviarImagenUseCase.ejecutar(roomId, autorId, imagen);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo enviar la imagen');
+    }
+  }
+
+  return { mensajes, cargando, error, enviar, enviarImagen };
 }

@@ -1,16 +1,35 @@
+import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
+import { Product } from '../../../domain/entities/Product';
 
-interface Props {
-  nombre: string;
-  precio: number;
-}
-
-export function PinnedProductBanner({ nombre, precio }: Props) {
+export function PinnedProductBanner({ producto }: { producto: Product }) {
   return (
-    <View className="border-b border-acento bg-superficie p-3.5">
-      <Text className="text-xs text-muted">Consultando sobre</Text>
-      <Text className="text-base font-bold text-texto" numberOfLines={1}>{nombre}</Text>
-      <Text className="text-sm text-acento">${precio.toFixed(2)}</Text>
+    <View
+      className="mx-4 flex-row items-center gap-4 rounded-2xl border bg-superficie p-3"
+      style={{ borderColor: '#2A2D3A' }}
+    >
+      <View className="h-16 w-16 items-center justify-center rounded-xl bg-fondo">
+        {producto.imagenUrl ? (
+          <Image
+            source={{ uri: producto.imagenUrl }}
+            style={{ width: 52, height: 52 }}
+            contentFit="contain"
+            transition={200}
+          />
+        ) : (
+          <Text className="text-xl font-extrabold text-acento">
+            {producto.nombre.charAt(0)}
+          </Text>
+        )}
+      </View>
+
+      <Text className="flex-1 text-base font-bold text-texto" numberOfLines={1}>
+        {producto.nombre}
+      </Text>
+
+      <Text className="text-lg font-extrabold text-acento">
+        ${producto.precio.toFixed(2)}
+      </Text>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import type { ChatRepository } from '../../domain/repositories/ChatRepository';
 import type { ChatRoom } from '../../domain/entities/ChatRoom';
-import type { Message } from '../../domain/entities/Message';
-import type { ChatDataSource } from '../contracts/ChatDataSource';
+import type { ContenidoMensaje, Message } from '../../domain/entities/Message';
+import type { ChatDataSource, NuevoMensajeRemoto } from '../contracts/ChatDataSource';
 import { aMensaje, aSala } from '../mappers/MessageMapper';
 
 export class ChatRepositoryImpl implements ChatRepository {
@@ -21,8 +21,13 @@ export class ChatRepositoryImpl implements ChatRepository {
     return mensajes.map(aMensaje);
   }
 
-  async enviarMensaje(roomId: string, autorId: string, texto: string): Promise<void> {
-    await this.datasource.insertarMensaje(roomId, autorId, texto);
+  async enviarMensaje(roomId: string, autorId: string, contenido: ContenidoMensaje): Promise<void> {
+    const payload: NuevoMensajeRemoto =
+      contenido.tipo === 'texto'
+        ? { tipo: 'texto', texto: contenido.texto, media_url: null }
+        : { tipo: contenido.tipo, texto: null, media_url: contenido.mediaUrl };
+
+    await this.datasource.insertarMensaje(roomId, autorId, payload);
   }
 
   suscribirseAMensajes(roomId: string, onMensaje: (m: Message) => void): () => void {

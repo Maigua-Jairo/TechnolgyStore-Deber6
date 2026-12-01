@@ -1,38 +1,71 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  View,
+} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
-import { useAuth } from '../../src/presentation/hooks/useAuth';
-import { useChatRoom } from '../../src/presentation/hooks/useChatRoom';
 import { getProductUseCase } from '../../src/di/container';
 import { Product } from '../../src/domain/entities/Product';
-import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
-import { PinnedProductBanner } from '../../src/presentation/components/chat/PinnedProductBanner';
-import { MessageBubble } from '../../src/presentation/components/chat/MessageBuble';
+import { useAuth } from '../../src/presentation/hooks/useAuth';
+import { useChatRoom } from '../../src/presentation/hooks/useChatRoom';
+import { ChatHeader } from '../../src/presentation/components/chat/ChatHeader';
 import { ChatInputBar } from '../../src/presentation/components/chat/ChatInputBar';
+import { MessageBubble } from '../../src/presentation/components/chat/MessageBubble';
+import { PinnedProductBanner } from '../../src/presentation/components/chat/PinnedProductBanner';
+import { StickerPanel } from '../../src/presentation/components/chat/StickerPanel';
+import { WelcomeCard } from '../../src/presentation/components/chat/WelcomeCard';
+import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
 
 export default function ChatRoomScreen() {
-  const { roomId, productoId } = useLocalSearchParams<{ roomId: string; productoId: string }>();
+  const { roomId, productoId } = useLocalSearchParams<{
+    roomId: string;
+    productoId?: string;
+  }>();
   const { usuario, cerrarSesion, cargando: authCargando } = useAuth();
-  const { mensajes, cargando, error, enviar } = useChatRoom(roomId, usuario?.id ?? '');
-  const [producto, setProducto] = useState<Product | null>(null);
-  const [errorProducto, setErrorProducto] = useState<string | null>(null);
+  const { mensajes, cargando, error, enviar, enviarImagen } = useChatRoom(
+    roomId,
+    usuario?.id ?? '',
+  );
+  const [stickersAbiertos, setStickersAbiertos] = useState(false);
+  const [resultadoProducto, setResultadoProducto] = useState<{
+    id: string;
+    producto: Product | null;
+    error: string | null;
+  } | null>(null);
+  const producto =
+    resultadoProducto && resultadoProducto.id === productoId
+      ? resultadoProducto.producto
+      : null;
+  const errorProducto = !productoId
+    ? 'No se indicó el producto de esta conversación.'
+    : resultadoProducto && resultadoProducto.id === productoId
+      ? resultadoProducto.error
+      : null;
 
   useEffect(() => {
-    let activo = true;
-    const productoSolicitado = productoId
-      ? getProductUseCase.ejecutar(productoId)
-      : Promise.reject(new Error('No se indicó el producto de esta conversación.'));
+    if (!productoId) return;
 
-    productoSolicitado
+    let activo = true;
+
+    getProductUseCase
+      .ejecutar(productoId)
       .then((resultado) => {
         if (!activo) return;
-        setProducto(resultado);
-        setErrorProducto(null);
+        setResultadoProducto({ id: productoId, producto: resultado, error: null });
       })
       .catch((e: unknown) => {
         if (!activo) return;
-        setProducto(null);
-        setErrorProducto(e instanceof Error ? e.message : 'No se pudo cargar el producto.');
+        setResultadoProducto({
+          id: productoId,
+          producto: null,
+          error: e instanceof Error ? e.message : 'No se pudo cargar el producto.',
+        });
       });
 
     return () => {
@@ -40,52 +73,95 @@ export default function ChatRoomScreen() {
     };
   }, [productoId]);
 
-  const ordenados = mensajes;
+  async function adjuntarImagen() {
+    setStickersAbiertos(false);
+
+    try {
+      const resultado = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+      });
+
+      if (resultado.canceled) return;
+      const asset = resultado.assets[0];
+      if (!asset) return;
+
+      await enviarImagen({
+        uri: asset.uri,
+        mimeType: asset.mimeType,
+        fileName: asset.fileName ?? undefined,
+      });
+    } catch (e) {
+      Alert.alert(
+        'No se pudo adjuntar la imagen',
+        e instanceof Error ? e.message : 'Intenta nuevamente.',
+      );
+    }
+  }
 
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-fondo"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={90}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      <View className="flex-row items-center justify-between p-3">
-        <Text className="text-xl font-bold text-texto">Consulta</Text>
+      <View className="flex-row items-center pr-4">
+        <View className="flex-1">
+          <ChatHeader
+            titulo={producto?.nombre ?? 'Consulta'}
+            subtitulo="Chat en tiempo real"
+          />
+        </View>
         <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
       </View>
-      {producto && <PinnedProductBanner nombre={producto.nombre} precio={producto.precio} />}
-      {errorProducto && <Text className="text-rosa">{errorProducto}</Text>}
+
+      {producto && <PinnedProductBanner producto={producto} />}
+      {errorProducto && <Text className="px-4 text-rosa">{errorProducto}</Text>}
+      {error && <Text className="px-4 text-rosa">{error}</Text>}
 
       {cargando ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator colorClassName="accent-acento" />
         </View>
-      ) : error ? (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-rosa">{error}</Text>
-        </View>
       ) : (
         <FlatList
-          data={ordenados}
-          inverted
-          keyExtractor={(m) => m.id}
           className="flex-1"
-          contentContainerClassName="py-3"
+          contentContainerClassName="flex-grow py-3"
+          data={mensajes.slice().reverse()}
+          inverted
+          keyExtractor={(mensaje) => mensaje.id}
           ListEmptyComponent={
-            <Text className="mt-10 -scale-y-100 text-center text-muted">
-              Haz tu primera pregunta sobre este producto
-            </Text>
+            <View className="-scale-y-100">
+              <WelcomeCard />
+            </View>
           }
           renderItem={({ item }) => (
             <MessageBubble
-              texto={item.texto}
+              mensaje={item}
               propio={item.autorId === usuario?.id}
-              hora={item.creadoEn.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })}
+              hora={item.creadoEn.toLocaleTimeString('es-EC', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
             />
           )}
         />
       )}
 
-      <ChatInputBar onEnviar={enviar} />
+      {stickersAbiertos && (
+        <StickerPanel
+          onSeleccionar={(sticker) => {
+            setStickersAbiertos(false);
+            void enviar({ tipo: 'sticker', mediaUrl: sticker.url });
+          }}
+        />
+      )}
+      <ChatInputBar
+        onEnviarTexto={(texto) => void enviar({ tipo: 'texto', texto })}
+        onToggleStickers={() => setStickersAbiertos((abierto) => !abierto)}
+        stickersAbiertos={stickersAbiertos}
+        onAdjuntarImagen={() => void adjuntarImagen()}
+      />
     </KeyboardAvoidingView>
   );
 }

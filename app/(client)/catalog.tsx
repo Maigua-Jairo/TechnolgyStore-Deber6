@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useCatalog } from '../../src/presentation/hooks/useCatalog';
 import { getOrCreateRoomUseCase } from '../../src/di/container';
 import { Categoria, Product } from '../../src/domain/entities/Product';
-import { LogoutButton } from '../../src/presentation/components/common/LogoutButton';
 import { ProductCard } from '../../src/presentation/components/catalog/ProductCard';
+import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
+
+const ACENTO = '#00F5D4';
 
 const CATEGORIAS: { etiqueta: string; valor?: Categoria }[] = [
-  { etiqueta: 'Todo' },
+  { etiqueta: 'Todos' },
   { etiqueta: 'Laptops', valor: 'laptop' },
   { etiqueta: 'Celulares', valor: 'smartphone' },
   { etiqueta: 'Tablets', valor: 'tablet' },
@@ -17,14 +21,32 @@ const CATEGORIAS: { etiqueta: string; valor?: Categoria }[] = [
   { etiqueta: 'Monitores', valor: 'monitor' },
   { etiqueta: 'Teclados', valor: 'teclado' },
   { etiqueta: 'Mouse', valor: 'mouse' },
-  { etiqueta: 'Audifonos', valor: 'audifonos' },
+  { etiqueta: 'Audífonos', valor: 'audifonos' },
   { etiqueta: 'Almacenamiento', valor: 'almacenamiento' },
   { etiqueta: 'Accesorios', valor: 'accesorio' },
 ];
 
+type Vista = 'catalogo' | 'chats';
+
+const VISTAS: { valor: Vista; etiqueta: string }[] = [
+  { valor: 'catalogo', etiqueta: 'Catálogo' },
+  { valor: 'chats', etiqueta: 'Chats' },
+];
+
+function IconoPerfil() {
+  return (
+    <Svg width={26} height={26} viewBox="0 0 24 24">
+      <Circle cx="12" cy="8" r="4" fill="#090A0F" />
+      <Path d="M4 21C4 16.5 7.5 14 12 14C16.5 14 20 16.5 20 21Z" fill="#090A0F" />
+    </Svg>
+  );
+}
+
 export default function CatalogScreen() {
-  const { usuario, cerrarSesion, cargando: authCargando } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { usuario } = useAuth();
   const { productos, cargando, error, reintentar, seleccionarCategoria, categoria } = useCatalog();
+  const [vista, setVista] = useState<Vista>('catalogo');
   const [creandoSala, setCreandoSala] = useState<string | null>(null);
 
   async function consultarProducto(producto: Product) {
@@ -48,61 +70,93 @@ export default function CatalogScreen() {
   }
 
   return (
-    <View className="flex-1 bg-fondo p-2.5">
+    <View className="flex-1 gap-5 bg-fondo px-4" style={{ paddingTop: insets.top + 12 }}>
+      {/* Encabezado */}
       <View className="flex-row items-center justify-between">
-        <Text className="my-2 text-2xl font-bold text-texto">Catálogo</Text>
-        <LogoutButton cerrarSesion={cerrarSesion} deshabilitado={authCargando} />
+        <Text className="text-2xl font-extrabold text-texto" style={{ letterSpacing: 1.5 }}>
+          NEXUS GEAR
+        </Text>
+
+        <Pressable
+          className="h-[52px] w-[52px] items-center justify-center rounded-full bg-acento"
+          style={{ boxShadow: `0px 0px 18px 3px ${ACENTO}` }}
+        >
+          <IconoPerfil />
+        </Pressable>
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-2 py-2"
-      >
-        {CATEGORIAS.map((opcion) => (
-          <Pressable
-            key={opcion.etiqueta}
-            className={`rounded-full px-3.5 py-2 ${categoria === opcion.valor ? 'bg-acento' : 'bg-superficie'}`}
-            onPress={() => seleccionarCategoria(opcion.valor)}
+
+      <SegmentedTabs opciones={VISTAS} valor={vista} onChange={setVista} />
+
+      {vista === 'catalogo' ? (
+        <>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 10 }}
+            style={{ flexGrow: 0 }}
           >
-            <Text className={`text-[13px] ${categoria === opcion.valor ? 'font-bold text-fondo' : 'text-texto'}`}>
-              {opcion.etiqueta}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+            {CATEGORIAS.map((opcion) => {
+              const activa = categoria === opcion.valor;
 
-      {error && (
-        <View className="items-center gap-2.5 p-5">
-          <Text className="text-center text-rosa">{error}</Text>
-          <Pressable onPress={reintentar}>
-            <Text className="font-bold text-acento">Reintentar</Text>
-          </Pressable>
-        </View>
-      )}
+              return (
+                <Pressable
+                  key={opcion.etiqueta}
+                  onPress={() => seleccionarCategoria(opcion.valor)}
+                  className={`rounded-full px-5 py-3 ${activa ? 'bg-acento' : 'bg-superficie'}`}
+                  style={{
+                    boxShadow: activa ? `0px 0px 14px 1px ${ACENTO}` : 'none',
+                  }}
+                >
+                  <Text className={`text-base ${activa ? 'font-bold text-fondo' : 'text-muted'}`}>
+                    {opcion.etiqueta}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
 
-      {cargando ? (
-        <View className="items-center gap-2.5 p-5">
-          <ActivityIndicator colorClassName="accent-acento" />
-          <Text className="p-5 text-center text-muted">Cargando productos...</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={productos}
-          numColumns={2}
-          keyExtractor={(p) => p.id}
-          className="flex-1"
-          contentContainerClassName="pb-4"
-          ListEmptyComponent={
-            <Text className="p-5 text-center text-muted">No hay productos en esta categoría.</Text>
-          }
-          renderItem={({ item }) => (
-            <ProductCard
-              producto={item}
-              onPress={consultarProducto}
-              deshabilitada={creandoSala !== null}
+          {error && (
+            <View className="items-center gap-2.5 p-5">
+              <Text className="text-center text-rosa">{error}</Text>
+              <Pressable onPress={reintentar}>
+                <Text className="font-bold text-acento">Reintentar</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {cargando ? (
+            <View className="flex-1 items-center justify-center gap-2.5">
+              <ActivityIndicator color={ACENTO} />
+              <Text className="text-center text-muted">Cargando productos...</Text>
+            </View>
+          ) : (
+            <FlatList
+              data={productos}
+              keyExtractor={(p) => p.id}
+              className="flex-1"
+              contentContainerStyle={{ paddingBottom: 24 }}
+              ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+              ListEmptyComponent={
+                <Text className="p-5 text-center text-muted">
+                  No hay productos en esta categoría.
+                </Text>
+              }
+              renderItem={({ item }) => (
+                <ProductCard
+                  producto={item}
+                  onConsultar={consultarProducto}
+                  deshabilitada={creandoSala !== null}
+                />
+              )}
             />
           )}
-        />
+        </>
+      ) : (
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-center text-muted">
+            Tus conversaciones aparecerán aquí.
+          </Text>
+        </View>
       )}
     </View>
   );

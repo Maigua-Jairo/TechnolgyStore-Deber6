@@ -1,36 +1,80 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { IconoEmoji, IconoEnviar, IconoImagen } from '../common/Iconos';
+
+const ACENTO = '#00F5D4';
 
 interface Props {
-  onEnviar: (texto: string) => void;
+  onEnviarTexto: (texto: string) => void;
+  onToggleStickers: () => void;
+  stickersAbiertos: boolean;
+  onAdjuntarImagen: () => void;
 }
 
-export function ChatInputBar({ onEnviar }: Props) {
+export function ChatInputBar({
+  onEnviarTexto,
+  onToggleStickers,
+  stickersAbiertos,
+  onAdjuntarImagen,
+}: Props) {
   const [texto, setTexto] = useState('');
   const puedeEnviar = texto.trim().length > 0;
 
   function enviar() {
     if (!puedeEnviar) return;
-    onEnviar(texto);
+    onEnviarTexto(texto);
     setTexto('');
   }
 
   return (
-    <View className="flex-row items-end gap-2 border-t border-superficie bg-fondo p-2.5">
-      <TextInput
-        className="max-h-120px flex-1 rounded-xl bg-superficie p-3 text-texto"
-        placeholder="Escribe tu pregunta..."
-        placeholderTextColorClassName="accent-muted"
-        value={texto}
-        onChangeText={setTexto}
-        multiline
-      />
+    <View className="flex-row items-end gap-3 px-4 pb-4 pt-2">
+      <View
+        className="flex-1 flex-row items-end rounded-full border bg-superficie px-2 py-1.5"
+        style={{ borderColor: stickersAbiertos ? ACENTO : '#2A2D3A' }}
+      >
+        <Pressable
+          onPress={onToggleStickers}
+          className="p-2.5"
+          accessibilityRole="button"
+          accessibilityLabel="Abrir stickers"
+        >
+          <IconoEmoji color={stickersAbiertos ? ACENTO : '#9CA3AF'} />
+        </Pressable>
+
+        <Pressable
+          onPress={onAdjuntarImagen}
+          className="p-2.5"
+          accessibilityRole="button"
+          accessibilityLabel="Adjuntar imagen"
+        >
+          <IconoImagen />
+        </Pressable>
+
+        <TextInput
+          className="max-h-[120px] flex-1 px-2 py-2.5 text-base text-texto"
+          placeholder="Escribe tu consulta..."
+          placeholderTextColor="#6B7280"
+          value={texto}
+          onChangeText={setTexto}
+          onFocus={() => {
+            if (stickersAbiertos) onToggleStickers();
+          }}
+          multiline
+        />
+      </View>
+
       <Pressable
-        className="rounded-xl bg-acento px-4 py-3 disabled:opacity-40"
         onPress={enviar}
         disabled={!puedeEnviar}
+        accessibilityRole="button"
+        accessibilityLabel="Enviar mensaje"
+        className="h-[52px] w-[52px] items-center justify-center rounded-full bg-acento"
+        style={{
+          boxShadow: `0px 0px 18px 3px ${ACENTO}`,
+          opacity: puedeEnviar ? 1 : 0.5,
+        }}
       >
-        <Text className="font-bold text-fondo">Enviar</Text>
+        <IconoEnviar />
       </Pressable>
     </View>
   );

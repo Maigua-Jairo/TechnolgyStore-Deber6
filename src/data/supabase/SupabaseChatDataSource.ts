@@ -1,5 +1,12 @@
 import { supabase } from './SupabaseClient';
-import type { ChatDataSource, MensajeRemoto, SalaRemota } from '../contracts/ChatDataSource';
+import type {
+  ChatDataSource,
+  MensajeRemoto,
+  NuevoMensajeRemoto,
+  SalaRemota,
+} from '../contracts/ChatDataSource';
+
+let siguienteSuscripcion = 0;
 
 function errorDeSupabase(operacion: string, error: { code: string; message: string }): Error {
   const ayuda = error.code === '42501'
@@ -77,17 +84,24 @@ export class SupabaseChatDataSource implements ChatDataSource {
     return (data ?? []) as MensajeRemoto[];
   }
 
-  async insertarMensaje(salaId: string, autorId: string, texto: string): Promise<void> {
+  async insertarMensaje(
+    salaId: string,
+    autorId: string,
+    payload: NuevoMensajeRemoto,
+  ): Promise<void> {
     const { error } = await supabase
       .from('mensajes')
-      .insert({ sala_id: salaId, autor_id: autorId, texto });
+      .insert({ sala_id: salaId, autor_id: autorId, ...payload });
 
-    if (error) throw new Error('No se pudo enviar el mensaje');
+    if (error) {
+      throw new Error(`No se pudo enviar el mensaje [${error.code}]: ${error.message}`);
+    }
   }
 
   suscribirse(salaId: string, onNuevo: (m: MensajeRemoto) => void): () => void {
+    const topic = `sala:${salaId}:${Date.now()}-${++siguienteSuscripcion}`;
     const canal = supabase
-      .channel(`sala:${salaId}`)
+      .channel(topic)
       .on(
         'postgres_changes',
         {
