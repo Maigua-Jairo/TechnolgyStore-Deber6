@@ -1,4 +1,5 @@
 import {
+  type Account,
   ExecutionMethod,
   Query,
   type Client,
@@ -103,6 +104,7 @@ export class AppwriteChatDataSource implements ChatDataSource {
     private readonly functions: Pick<Functions, 'createExecution'>,
     private readonly client: Pick<Client, 'subscribe'>,
     private readonly auth: SupabaseAccessTokenProvider,
+    private readonly appwriteAccount: Pick<Account, 'createJWT'>,
   ) {}
 
   async obtenerOCrearSala(productoId: string, clienteId: string): Promise<SalaRemota> {
@@ -188,7 +190,10 @@ export class AppwriteChatDataSource implements ChatDataSource {
     action: 'getOrCreateRoom' | 'sendMessage',
     payload: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
-    const accessToken = await this.auth.obtenerTokenAccesoActual();
+    const [accessToken, appwriteJwt] = await Promise.all([
+      this.auth.obtenerTokenAccesoActual(),
+      this.appwriteAccount.createJWT(),
+    ]);
     const execution = await this.functions.createExecution({
       functionId: this.config.gatewayFunctionId,
       method: ExecutionMethod.POST,
@@ -196,6 +201,7 @@ export class AppwriteChatDataSource implements ChatDataSource {
       body: JSON.stringify({ action, ...payload }),
       headers: {
         Authorization: `Bearer ${accessToken}`,
+        'x-appwrite-user-jwt': appwriteJwt.jwt,
         'Content-Type': 'application/json',
       },
     });

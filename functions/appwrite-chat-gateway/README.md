@@ -7,6 +7,10 @@ read access only to the client and seller. Keep table-level permissions empty.
 
 ## Function configuration
 
+Set the Function entrypoint to `index.js` and deploy the contents of this
+directory (`functions/appwrite-chat-gateway`) as the Function source. The root
+entrypoint re-exports the handler implemented in `src/main.js`.
+
 Set these Function variables:
 
 - `APPWRITE_ENDPOINT`
@@ -16,11 +20,13 @@ Set these Function variables:
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 
-Appwrite injects `APPWRITE_FUNCTION_PROJECT_ID`, `APPWRITE_FUNCTION_USER_ID`,
-and `x-appwrite-key` for each execution. Grant the Function `rows.read` and
+The client sends its short-lived Appwrite user JWT in
+`x-appwrite-user-jwt`; the Function validates it with Appwrite and checks that
+the Appwrite user ID matches the Supabase session. Appwrite injects
+`APPWRITE_FUNCTION_PROJECT_ID` and `x-appwrite-key` for each execution. Grant the Function `rows.read` and
 `rows.write`; `databases.write` is also needed for the message/room transaction
 operations. Restrict execution access to authenticated users; the Function
-also verifies both session identities.
+validates both session identities.
 
 ## TablesDB schema
 

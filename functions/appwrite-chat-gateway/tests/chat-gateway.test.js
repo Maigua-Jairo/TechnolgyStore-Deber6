@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Permission, Role } from 'node-appwrite';
-import { sendMessage } from '../src/main.js';
+import { authenticate, sendMessage } from '../src/main.js';
 
 const config = {
   databaseId: 'chat-db',
@@ -37,6 +37,16 @@ test('rejects a message whose claimed author is not the authenticated user', asy
   await assert.rejects(
     sendMessage(request('another-user'), 'client-1', tables, config, () => {}),
     (cause) => cause.status === 400,
+  );
+});
+
+test('requires an explicit Appwrite user JWT for gateway authentication', async () => {
+  await assert.rejects(
+    authenticate(
+      { headers: { authorization: 'Bearer supabase-token' } },
+      { endpoint: 'https://appwrite.example/v1', projectId: 'project-1' },
+    ),
+    (cause) => cause.status === 401 && cause.message === 'Se requiere una sesión válida de Appwrite.',
   );
 });
 

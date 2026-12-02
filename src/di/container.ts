@@ -5,13 +5,18 @@ import {
   appwriteClient,
   appwriteFunctions,
   appwriteTablesDB,
+  appwriteAccount,
 } from '../data/appwrite/appwriteClient';
 import { SupabaseProductDataSource } from '../data/supabase/SupabaseProductoDataSource';
 import { AuthRepositoryImpl } from '../data/repositories/AuthRepositoryImpl';
 import { ChatRepositoryImpl } from '../data/repositories/ChatRepositoryImpl';
 import { ProductRepositoryImpl } from '../data/repositories/ProductRepositoryImpl';
 import { LoginUseCase } from '../domain/usecases/auth/LoginUseCase';
+import { ActualizarProductoUseCase } from '../domain/usecases/catalog/ActualizarProductoUseCase';
+import { CrearProductoUseCase } from '../domain/usecases/catalog/CrearProductoUseCase';
 import { GetProductUseCase } from '../domain/usecases/catalog/GetProductUseCase';
+import { GetProductoDelVendedorUseCase } from '../domain/usecases/catalog/GetProductoDelVendedorUseCase';
+import { GetProductosDelVendedorUseCase } from '../domain/usecases/catalog/GetProductosDelVendedorUseCase';
 import { GetProductosUseCase } from '../domain/usecases/catalog/GetProductosUseCase';
 import { GetMessagesUseCase } from '../domain/usecases/chat/GetMessagesUseCase';
 import { GetOrCreateRoomUseCase } from '../domain/usecases/chat/GetOrCreateRoomUseCase';
@@ -24,8 +29,10 @@ import { MediaRepositoryImpl } from '../data/repositories/MediaRepositoryImpl';
 import { GiphyStickerRepositoryImpl } from '../data/giphy/GiphyStickerRepositoryImpl';
 import { EnviarImagenUseCase } from '../domain/usecases/chat/EnviarImagenUseCase';
 import { BuscarStickersUseCase } from '../domain/usecases/chat/BuscarStickersUseCase';
+import { SubirImagenUseCase } from '../domain/usecases/media/SubirImagenUseCase';
 
-const mediaRepository = new MediaRepositoryImpl(new SupabaseMediaDataSource());
+const chatMediaRepository = new MediaRepositoryImpl(new SupabaseMediaDataSource('chat-media'));
+const productMediaRepository = new MediaRepositoryImpl(new SupabaseMediaDataSource('productos'));
 const stickerRepository = new GiphyStickerRepositoryImpl();
 
 const authDataSource = new SupabaseAuthDataSource();
@@ -55,6 +62,7 @@ const chatDataSource = new AppwriteChatDataSource(
   appwriteFunctions,
   appwriteClient,
   authDataSource,
+  appwriteAccount,
 );
 const productDataSource = new SupabaseProductDataSource();
 
@@ -68,8 +76,13 @@ export const getOrCreateRoomUseCase = new GetOrCreateRoomUseCase(chatRepository)
 export const getMessagesUseCase = new GetMessagesUseCase(chatRepository);
 export const getSellerRoomsUseCase = new GetSellerRoomsUseCase(chatRepository);
 export const sendMessageUseCase = new SendMessageUseCase(chatRepository);
-export const enviarImagenUseCase = new EnviarImagenUseCase(mediaRepository, sendMessageUseCase);
+export const enviarImagenUseCase = new EnviarImagenUseCase(chatMediaRepository, sendMessageUseCase);
 export const buscarStickersUseCase = new BuscarStickersUseCase(stickerRepository);
 export const watchMessagesUseCase = new WatchMessageUseCase(chatRepository);
 export const getProductUseCase = new GetProductUseCase(productRepository);
 export const getProductsUseCase = new GetProductosUseCase(productRepository);
+export const crearProductoUseCase = new CrearProductoUseCase(productRepository);
+export const actualizarProductoUseCase = new ActualizarProductoUseCase(productRepository);
+export const getProductosDelVendedorUseCase = new GetProductosDelVendedorUseCase(productRepository);
+export const getProductoDelVendedorUseCase = new GetProductoDelVendedorUseCase(productRepository);
+export const subirImagenProductoUseCase = new SubirImagenUseCase(productMediaRepository);

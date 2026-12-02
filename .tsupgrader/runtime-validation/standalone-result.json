@@ -1,0 +1,124 @@
+{
+  "planHash": "c03df374469857f97be77f6e331b93180f6a89c6ae92de19883896dc580cc897",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-02T03:17:51.3889905Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "tsc-no-emit",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 6198
+      },
+      {
+        "name": "expo-lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "env: load .env.local .env\r\nenv: export EXPO_PUBLIC_APPWRITE_AUTH_FUNCTION_ID EXPO_PUBLIC_APPWRITE_CHAT_DATABASE_ID EXPO_PUBLIC_APPWRITE_CHAT_FUNCTION_ID EXPO_PUBLIC_APPWRITE_CHAT_MESSAGES_TABLE_ID EXPO_PUBLIC_APPWRITE_CHAT_ROOMS_TABLE_ID EXPO_PUBLIC_APPWRITE_ENDPOINT EXPO_PUBLIC_APPWRITE_PROJECT_ID EXPO_PUBLIC_GIPHY_API_KEY EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_SUPABASE_URL APP_WRITE_API\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\app\\chat\\[roomId].tsx\r\n  44:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders\r\n\r\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\r\n* Update external systems with the latest state from React.\r\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\r\n\r\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\app\\chat\\[roomId].tsx:44:7\r\n  42 |\r\n  43 |     if (!productoId) {\r\n\u003E 44 |       setErrorProducto(\u0027No se indic\u00F3 el producto de esta conversaci\u00F3n.\u0027);\r\n     |       ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect\r\n  45 |       return;\r\n  46 |     }\r\n  47 |  react-hooks/set-state-in-effect\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\domain\\usecases\\chat\\GetSellerRoomsUseCase.ts\r\n  2:10  warning  \u0027ChatRoom\u0027 is defined but never used  @typescript-eslint/no-unused-vars\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\presentation\\components\\common\\NeonButton.tsx\r\n  23:9  error  Error: This value cannot be modified\r\n\r\nThis modifies a variable that React considers immutable.\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\presentation\\components\\common\\NeonButton.tsx:23:9\r\n  21 |     \u003CAnimatedPressable\r\n  22 |       onPressIn={() =\u003E {\r\n\u003E 23 |         escala.value = withSpring(0.97);\r\n     |         ^^^^^^ \u0060escala\u0060 cannot be modified\r\n  24 |       }}\r\n  25 |       onPressOut={() =\u003E {\r\n  26 |         escala.value = withSpring(1);  react-hooks/immutability\r\n  26:9  error  Error: This value cannot be modified\r\n\r\nThis modifies a variable that React considers immutable.\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\presentation\\components\\common\\NeonButton.tsx:26:9\r\n  24 |       }}\r\n  25 |       onPressOut={() =\u003E {\r\n\u003E 26 |         escala.value = withSpring(1);\r\n     |         ^^^^^^ \u0060escala\u0060 cannot be modified\r\n  27 |       }}\r\n  28 |       onPress={onPress}\r\n  29 |       disabled={cargando}                                react-hooks/immutability\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\presentation\\hooks\\useInbox.ts\r\n  23:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders\r\n\r\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\r\n* Update external systems with the latest state from React.\r\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\r\n\r\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\r\n\r\nC:\\Desarrollo APP moviles\\TechnologyStore-Chat\\src\\presentation\\hooks\\useInbox.ts:23:5\r\n  21 |\r\n  22 |   useEffect(() =\u003E {\r\n\u003E 23 |     cargar();\r\n     |     ^^^^^^ Avoid calling setState() directly within an effect\r\n  24 |   }, [cargar]);\r\n  25 |\r\n  26 |   return { salas, cargando, error, reintentar: cargar };  react-hooks/set-state-in-effect\r\n\r\n\u2716 5 problems (4 errors, 1 warning)\r\n\r\n",
+        "durationMs": 9217
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E technologystore-chat@1.0.0 test\r\n\u003E jest\r\n\r\nPASS tests/mappers/ProductMapper.test.ts\r\nPASS tests/repositories/AppwriteChatDataSource.test.ts\r\nPASS tests/repositories/AppwriteAuthDataSource.test.ts\r\nPASS tests/repositories/ChatRepositoryImpl.test.ts\r\nPASS tests/mappers/RoomMapper.test.ts\r\nPASS tests/mappers/MessageMapper.test.ts\r\nPASS tests/usecases/CrearProductoUseCase.test.ts\r\nPASS tests/repositories/SupabaseMediaDataSource.test.ts\r\nPASS tests/usecases/SendMessageUseCase.test.ts\r\nPASS tests/repositories/AuthRepositoryImpl.test.ts\r\nPASS tests/repositories/SupabaseAuthDataSource.test.ts\r\nPASS tests/usecases/EnviarImagenUseCase.test.ts\r\n\r\nTest Suites: 12 passed, 12 total\r\nTests:       32 passed, 32 total\r\nSnapshots:   0 total\r\nTime:        5.902 s\r\nRan all test suites.\r\n",
+        "durationMs": 8373,
+        "testResults": {
+          "testFramework": "jest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 32,
+          "testsPassed": 32,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "expo-web-serves-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 500\n\u003Chtml\u003E\u003Chead\u003E\u003Cstyle\u003E#root,body,html{height:100%;background-color:black}body{overflow:hidden}#root{display:flex}\u003C/style\u003E\u003C/head\u003E\u003Cbody\u003E\u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\u003Cscript id=\u0022_expo-static-error\u0022 type=\u0022application/json\u0022\u003E{\u0022selectedLogIndex\u0022:0,\u0022isDisabled\u0022:false,\u0022logs\u0022:[{\u0022symbolicated\u0022:{\u0022stack\u0022:{\u0022error\u0022:null,\u0022stack\u0022:[],\u0022status\u0022:\u0022COMPLETE\u0022},\u0022component\u0022:{\u0022error\u0022:null,\u0022stack\u0022:null,\u0022status\u0022:\u0022NONE\u0022}},\u0022callbacks\u0022:{},\u0022componentStackCache\u0022:null,\u0022level\u0022:\u0022resolution\u0022,\u0022type\u0022:\u0022error\u0022,\u0022message\u0022:{\u0022content\u0022:\u0022Unable to resolve module @lottiefiles/dotlottie-react\u0022,\u0022substitutions\u0022:[]},\u0022stack\u0022:[],\u0022category\u0022:\u0022C:\\\\Desarrollo APP moviles\\\\TechnologyStore-Chat\\\\node_modules\\\\lottie-react-native\\\\lib\\\\module\\\\LottieView\\\\index.web.js-1-1\u0022,\u0022componentStack\u0022:[],\u0022codeFrame\u0022:{\u0022fileName\u0022:\u0022C:\\\\Desarrollo APP moviles\\\\TechnologyStore-Chat\\\\node_modules\\\\lottie-react-native\\\\lib\\\\module\\\\LottieView\\\\index.web.js\u0022,\u0022location\u0022:null,\u0022content\u0022:\u0022\\u001b[0m \\u001b[90m 1 |\\u001b[39m \\u001b[36mimport\\u001b[39m \\u001b[33mReact\\u001b[39m\\u001b[33m,\\u001b[39m { forwardRef\\u001b[33m,\\u001b[39m useImperativeHandle\\u001b[33m,\\u001b[39m useEffect\\u001b[33m,\\u001b[39m useCallback\\u001b[33m,\\u001b[39m useState } \\u001b[36mfrom\\u001b[39m \\u001b[32m\u0027react\u0027\\u001b[39m\\u001b[33m;\\u001b[39m\\n \\u001b[90m 2 |\\u001b[39m \\u001b[36mimport\\u001b[39m { parsePossibleSources } \\u001b[36mfrom\\u001b[39m \\u001b[32m\u0027./utils\u0027\\u001b[39m\\u001b[33m;\\u001b[39m\\n\\u001b[31m\\u001b[1m\u003E\\u001b[22m\\u001b[39m\\u001b[90m 3 |\\u001b[39m \\u001b[36mimport\\u001b[39m { \\u001b[33mDotLottieReact\\u001b[39m } \\u001b[36mfrom\\u001b[39m \\u001b[32m\u0027@lottiefiles/dotlottie-react\u0027\\u001b[39m\\u001b[33m;\\u001b[39m\\n \\u001b[90m   |\\u001b[39m                                 \\u001b[31m\\u001b[1m^\\u001b[22m\\u001b[39m\\n \\u001b[90m 4 |\\u001b[39m \\u001b[36mconst\\u001b[39m \\u001b[33mLottieView\\u001b[39m \\u001b[33m=\\u001b[39m \\u001b[90m/*#__PURE__*/\\u001b[39mforwardRef(({\\n \\u001b[90m 5 |\\u001b[39m   source\\u001b[33m,\\u001b[39m\\n \\u001b[90m 6 |\\u001b[39m   speed\\u001b[33m,\\u001b[39m\\u001b[0m\\n\u0022},\u0022isComponentError\u0022:false,\u0022count\u0022:1}]}\u003C/script\u003E\u003Cscript src=\u0022/.expo%5Cstatic-tmp%5C_error.bundle?platform=web\u0026amp;dev=true\u0026amp;hot=false\u0026amp;transform.engine=hermes\u0026amp;transform.routerRoot=app\u0026amp;unstable_transformProfile=hermes-stable\u0022\u003E\u003C/script\u003E\u003C/body\u003E\u003C/html\u003E\n--- server output ---\n\r\n\u003E technologystore-chat@1.0.0 web\r\n\u003E expo start --web --port 8082\r\n\r\nenv: load .env.local .env\r\nenv: export EXPO_PUBLIC_APPWRITE_AUTH_FUNCTION_ID EXPO_PUBLIC_APPWRITE_CHAT_DATABASE_ID EXPO_PUBLIC_APPWRITE_CHAT_FUNCTION_ID EXPO_PUBLIC_APPWRITE_CHAT_MESSAGES_TABLE_ID EXPO_PUBLIC_APPWRITE_CHAT_ROOMS_TABLE_ID EXPO_PUBLIC_APPWRITE_ENDPOINT EXPO_PUBLIC_APPWRITE_PROJECT_ID EXPO_PUBLIC_GIPHY_API_KEY EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_SUPABASE_URL APP_WRITE_API\r\nStarting project at C:\\Desarrollo APP moviles\\TechnologyStore-Chat\r\nReact Compiler enabled\r\nStarting Metro Bundler\r\n\r\nWaiting on http://localhost:8082\r\n\r\n1 package may need updating. Run npx expo install --check for details.\r\nLogs for your project will appear below.\r\nWeb Bundling failed 1687ms node_modules\\expo-router\\entry.js (1 module)\r\nWeb Bundling failed 6336ms node_modules\\expo-router\\entry.js (1619 modules)\r\n\r\nMetro error: Unable to resolve module @lottiefiles/dotlottie-react from C:\\Desarrollo APP moviles\\TechnologyStore-Chat\\node_modules\\lottie-react-native\\lib\\module\\LottieView\\index.web.js: @lottiefiles/dotlottie-react could not be found within the project or in these directories:\r\n  node_modules\r\n\u001B[0m \u001B[90m 1 |\u001B[39m \u001B[36mimport\u001B[39m \u001B[33mReact\u001B[39m\u001B[33m,\u001B[39m { forwardRef\u001B[33m,\u001B[39m useImperativeHandle\u001B[33m,\u001B[39m useEffect\u001B[33m,\u001B[39m useCallback\u001B[33m,\u001B[39m useState } \u001B[36mfrom\u001B[39m \u001B[32m\u0027react\u0027\u001B[39m\u001B[33m;\u001B[39m\r\n \u001B[90m 2 |\u001B[39m \u001B[36mimport\u001B[39m { parsePossibleSources } \u001B[36mfrom\u001B[39m \u001B[32m\u0027./utils\u0027\u001B[39m\u001B[33m;\u001B[39m\r\n\u001B[31m\u001B[1m\u003E\u001B[22m\u001B[39m\u001B[90m 3 |\u001B[39m \u001B[36mimport\u001B[39m { \u001B[33mDotLottieReact\u001B[39m } \u001B[36mfrom\u001B[39m \u001B[32m\u0027@lottiefiles/dotlottie-react\u0027\u001B[39m\u001B[33m;\u001B[39m\r\n \u001B[90m   |\u001B[39m                                 \u001B[31m\u001B[1m^\u001B[22m\u001B[39m\r\n \u001B[90m 4 |\u001B[39m \u001B[36mconst\u001B[39m \u001B[33mLottieView\u001B[39m \u001B[33m=\u001B[39m \u001B[90m/*#__\n\u2026[truncated]",
+        "durationMs": 25559
+      }
+    ],
+    "executions": [
+      {
+        "source": "tsc-no-emit",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "C:\\Desarrollo APP moviles\\TechnologyStore-Chat",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "expo-lint",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "expo",
+          "lint"
+        ],
+        "cwd": "C:\\Desarrollo APP moviles\\TechnologyStore-Chat",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Desarrollo APP moviles\\TechnologyStore-Chat",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "expo-web-serves-home",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "web",
+          "--",
+          "--port",
+          "8082"
+        ],
+        "cwd": "C:\\Desarrollo APP moviles\\TechnologyStore-Chat",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

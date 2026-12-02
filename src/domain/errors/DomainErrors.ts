@@ -21,6 +21,15 @@ export class ProductoNoEncontradoError extends Error {
     Object.setPrototypeOf(this, ProductoNoEncontradoError.prototype);
   }
 }
+
+export class ProductoInvalidoError extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'ProductoInvalidoError';
+    Object.setPrototypeOf(this, ProductoInvalidoError.prototype);
+  }
+}
+
 export class MediaInvalidaError extends Error {
   constructor() {
     super('El archivo adjunto no es válido');

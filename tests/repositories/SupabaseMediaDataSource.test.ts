@@ -1,5 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { SupabaseMediaDataSource } from '../../src/data/supabase/SupabaseMediaDataSource';
+import { supabase } from '../../src/data/supabase/SupabaseClient';
 
 const mockUpload = jest.fn();
 const mockGetPublicUrl = jest.fn();
@@ -20,6 +21,8 @@ jest.mock('../../src/data/supabase/SupabaseClient', () => ({
   },
 }));
 
+const mockFrom = jest.mocked(supabase.storage.from);
+
 describe('SupabaseMediaDataSource', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -29,24 +32,26 @@ describe('SupabaseMediaDataSource', () => {
   });
 
   it('lee el URI de la imagen y sube los bytes con su MIME type', async () => {
-    const datasource = new SupabaseMediaDataSource();
+    const datasource = new SupabaseMediaDataSource('productos');
     const imagen = {
       uri: 'file:///cache/photo.png',
       mimeType: 'image/png',
       fileName: 'photo.png',
     };
 
-    await expect(datasource.subirImagen('room-1', imagen)).resolves.toBe(
+    await expect(datasource.subirImagen('productos/123.jpg', imagen)).resolves.toBe(
       'https://storage.example/photo.png',
     );
 
     expect(FileSystem.readAsStringAsync).toHaveBeenCalledWith(imagen.uri, {
       encoding: FileSystem.EncodingType.Base64,
     });
+    expect(mockFrom).toHaveBeenNthCalledWith(1, 'productos');
     expect(mockUpload).toHaveBeenCalledWith(
-      expect.stringMatching(/^room-1\/\d+\.png$/),
+      'productos/123.jpg',
       expect.any(ArrayBuffer),
       { contentType: 'image/png', upsert: false },
     );
+    expect(mockFrom).toHaveBeenNthCalledWith(2, 'productos');
   });
 });

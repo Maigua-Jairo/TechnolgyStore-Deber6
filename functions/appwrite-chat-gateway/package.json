@@ -2,7 +2,7 @@
   "name": "appwrite-chat-gateway",
   "private": true,
   "type": "module",
-  "main": "src/main.js",
+  "main": "index.js",
   "engines": {
     "node": ">=22"
   },

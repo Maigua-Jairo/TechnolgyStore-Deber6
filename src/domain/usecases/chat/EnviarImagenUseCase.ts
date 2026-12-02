@@ -11,8 +11,8 @@ export class EnviarImagenUseCase {
   ) {}
 
   async ejecutar(salaId: string, autorId: string, imagen: ImagenLocal): Promise<void> {
-    // Primero se sube el archivo; después se envía el mensaje con su URL
-    const url = await this.media.subirImagen(salaId, imagen);
+    const ruta = `${salaId}/${Date.now()}.jpg`;
+    const url = await this.media.subirImagen(ruta, imagen);
     await this.enviar.ejecutar(salaId, autorId, { tipo: 'imagen', mediaUrl: url });
   }
 }

@@ -1,5 +1,6 @@
 import {
   Query,
+  type Account,
   type Client,
   type Functions,
   type Models,
@@ -73,6 +74,9 @@ function createDataSource({
     },
   );
   const auth = { obtenerTokenAccesoActual: jest.fn().mockResolvedValue('supabase-token') };
+  const appwriteAccount = {
+    createJWT: jest.fn().mockResolvedValue({ jwt: 'appwrite-user-jwt' }),
+  };
 
   const dataSource = new AppwriteChatDataSource(
     config,
@@ -80,6 +84,7 @@ function createDataSource({
     { createExecution } as unknown as Pick<Functions, 'createExecution'>,
     { subscribe } as unknown as Pick<Client, 'subscribe'>,
     auth,
+    appwriteAccount as unknown as Pick<Account, 'createJWT'>,
   );
 
   return {
@@ -126,6 +131,7 @@ describe('AppwriteChatDataSource', () => {
         }),
         headers: expect.objectContaining({
           Authorization: 'Bearer supabase-token',
+          'x-appwrite-user-jwt': 'appwrite-user-jwt',
         }),
       }),
     );

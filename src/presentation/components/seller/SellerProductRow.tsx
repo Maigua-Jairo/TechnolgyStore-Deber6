@@ -1,7 +1,12 @@
-import { Text, View } from 'react-native';
-import { Product } from '../../../domain/entities/Product';
+import { Pressable, Text, View } from 'react-native';
+import type { Product } from '../../../domain/entities/Product';
 
-export function SellerProductRow({ producto }: { producto: Product }) {
+interface Props {
+  producto: Product;
+  onEditar: () => void;
+}
+
+export function SellerProductRow({ producto, onEditar }: Props) {
   return (
     <View
       className="flex-row items-center gap-3 rounded-3xl border-2 bg-superficie p-3"
@@ -21,6 +26,16 @@ export function SellerProductRow({ producto }: { producto: Product }) {
       <Text className="shrink text-base font-extrabold text-acento">
         ${producto.precio.toFixed(2)}
       </Text>
+
+      <Pressable
+        onPress={onEditar}
+        className="rounded-full border px-3 py-2 active:opacity-70"
+        style={{ borderColor: '#00F5D4' }}
+        accessibilityRole="button"
+        accessibilityLabel={`Editar ${producto.nombre}`}
+      >
+        <Text className="text-sm font-bold text-acento">Editar</Text>
+      </Pressable>
     </View>
   );
 }

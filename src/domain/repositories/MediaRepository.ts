@@ -5,5 +5,5 @@ export interface ImagenLocal {
 }
 
 export interface MediaRepository {
-  subirImagen(salaId: string, imagen: ImagenLocal): Promise<string>;
+  subirImagen(ruta: string, imagen: ImagenLocal): Promise<string>;
 }

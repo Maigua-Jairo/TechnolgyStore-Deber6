@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
 import { useInbox } from '../../src/presentation/hooks/useInbox';
-import { useCatalog } from '../../src/presentation/hooks/useCatalog';
+import { useSellerProducts } from '../../src/presentation/hooks/useSellerProducts';
 import { ScreenBackground } from '../../src/presentation/components/common/ScreenBackground';
 import { GamingLoader } from '../../src/presentation/components/common/GamingLoader';
 import { SegmentedTabs } from '../../src/presentation/components/common/SegmentedTabs';
@@ -25,7 +25,7 @@ export default function SellerDashboard() {
   const insets = useSafeAreaInsets();
   const { usuario } = useAuth();
   const inbox = useInbox(usuario?.id ?? '');
-  const catalogo = useCatalog();
+  const catalogo = useSellerProducts(usuario?.id ?? '');
   const [vista, setVista] = useState<Vista>('chats');
   const [animacionListaCargada, setAnimacionListaCargada] = useState(false);
 
@@ -35,8 +35,7 @@ export default function SellerDashboard() {
   }
 
   function subirProducto() {
-    // Pendiente: el formulario de alta de productos se implementa en la siguiente iteración
-    Alert.alert('Próximamente', 'El alta de productos estará disponible pronto.');
+    router.push('/(seller)/subir-producto');
   }
 
   return (
@@ -133,6 +132,13 @@ export default function SellerDashboard() {
             onLoaded={() => setAnimacionListaCargada(true)}
             onFailure={reportarErrorAnimacion}
           />
+        ) : catalogo.error ? (
+          <View className="flex-1 items-center justify-center gap-3">
+            <Text className="text-center text-rosa">{catalogo.error}</Text>
+            <Pressable onPress={catalogo.reintentar}>
+              <Text className="font-bold text-acento">Reintentar</Text>
+            </Pressable>
+          </View>
         ) : (
           <FlatList
             data={catalogo.productos}
@@ -140,7 +146,22 @@ export default function SellerDashboard() {
             className="flex-1"
             contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            renderItem={({ item }) => <SellerProductRow producto={item} />}
+            ListEmptyComponent={
+              <Text className="p-5 text-center text-muted">
+                Todavía no has publicado productos.
+              </Text>
+            }
+            renderItem={({ item }) => (
+              <SellerProductRow
+                producto={item}
+                onEditar={() =>
+                  router.push({
+                    pathname: '/(seller)/subir-producto',
+                    params: { productId: item.id },
+                  })
+                }
+              />
+            )}
           />
         )}
       </View>

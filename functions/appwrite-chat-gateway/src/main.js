@@ -1,4 +1,5 @@
 import {
+  Account,
   AppwriteException,
   Client,
   ID,
@@ -57,11 +58,28 @@ function createSupabaseClient(url, anonKey, accessToken) {
   });
 }
 
-async function authenticate(req, config) {
+export async function authenticate(req, config) {
   const accessToken = bearerToken(req.headers.authorization);
-  const appwriteUserId = process.env.APPWRITE_FUNCTION_USER_ID;
-  if (!accessToken || !appwriteUserId) {
-    throw new HttpError(401, 'Se requiere una sesión válida de Appwrite y Supabase.');
+  const appwriteUserJwt = req.headers['x-appwrite-user-jwt'];
+  if (!accessToken) {
+    throw new HttpError(401, 'Se requiere una sesión válida de Supabase.');
+  }
+  if (typeof appwriteUserJwt !== 'string' || appwriteUserJwt.length === 0) {
+    throw new HttpError(401, 'Se requiere una sesión válida de Appwrite.');
+  }
+
+  const userClient = new Client()
+    .setEndpoint(config.endpoint)
+    .setProject(config.projectId)
+    .setJWT(appwriteUserJwt);
+  let appwriteUser;
+  try {
+    appwriteUser = await new Account(userClient).get();
+  } catch (cause) {
+    if (cause instanceof AppwriteException && cause.code === 401) {
+      throw new HttpError(401, 'La sesión de Appwrite no es válida o expiró.');
+    }
+    throw cause;
   }
 
   const supabase = createSupabaseClient(
@@ -74,7 +92,7 @@ async function authenticate(req, config) {
   if (authError || !data.user) {
     throw new HttpError(401, 'La sesión de Supabase no es válida.');
   }
-  if (data.user.id !== appwriteUserId) {
+  if (data.user.id !== appwriteUser.$id) {
     throw new HttpError(403, 'Las sesiones de Supabase y Appwrite no coinciden.');
   }
 

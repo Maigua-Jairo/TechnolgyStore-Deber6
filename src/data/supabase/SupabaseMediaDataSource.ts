@@ -3,7 +3,7 @@ import type { ImagenLocal } from '../../domain/repositories/MediaRepository';
 import { supabase } from './SupabaseClient';
 import * as FileSystem from 'expo-file-system/legacy';
 import { decode } from 'base64-arraybuffer';
-const BUCKET = 'chat-media';
+
 const FORMATOS_IMAGEN: Record<string, string> = {
   'image/avif': 'avif',
   'image/gif': 'gif',
@@ -40,7 +40,9 @@ function obtenerMimeType(imagen: ImagenLocal): string {
 }
 
 export class SupabaseMediaDataSource {
-  async subirImagen(salaId: string, imagen: ImagenLocal): Promise<string> {
+  constructor(private readonly bucket: string) {}
+
+  async subirImagen(ruta: string, imagen: ImagenLocal): Promise<string> {
     const mimeType = obtenerMimeType(imagen);
     const base64 = await FileSystem.readAsStringAsync(imagen.uri, {
       encoding: FileSystem.EncodingType.Base64,
@@ -51,14 +53,12 @@ export class SupabaseMediaDataSource {
       throw new Error('La imagen seleccionada está vacía');
     }
 
-    const ruta = `${salaId}/${Date.now()}.${FORMATOS_IMAGEN[mimeType]}`;
-
     const { error } = await supabase.storage
-      .from(BUCKET)
+      .from(this.bucket)
       .upload(ruta, bytes, { contentType: mimeType, upsert: false });
 
     if (error) throw new Error('No se pudo subir la imagen');
 
-    return supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+    return supabase.storage.from(this.bucket).getPublicUrl(ruta).data.publicUrl;
   }
 }

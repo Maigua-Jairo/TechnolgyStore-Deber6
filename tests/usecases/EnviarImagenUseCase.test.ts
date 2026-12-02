@@ -18,7 +18,10 @@ describe('EnviarImagenUseCase', () => {
 
     await caso.ejecutar('sala-1', 'cliente-1', imagen);
 
-    expect(media.subirImagen).toHaveBeenCalledWith('sala-1', imagen);
+    expect(media.subirImagen).toHaveBeenCalledWith(
+      expect.stringMatching(/^sala-1\/\d+\.jpg$/),
+      imagen,
+    );
     expect(chat.enviados).toEqual([
       {
         roomId: 'sala-1',
