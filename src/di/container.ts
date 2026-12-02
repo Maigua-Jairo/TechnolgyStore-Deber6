@@ -1,6 +1,11 @@
 import { SupabaseAuthDataSource } from '../data/supabase/SupabaseAuthDataSource';
 import { AppwriteAuthDataSource } from '../data/appwrite/AppwriteAuthDataSource';
-import { SupabaseChatDataSource } from '../data/supabase/SupabaseChatDataSource';
+import { AppwriteChatDataSource } from '../data/appwrite/AppWriteChatDataSource';
+import {
+  appwriteClient,
+  appwriteFunctions,
+  appwriteTablesDB,
+} from '../data/appwrite/appwriteClient';
 import { SupabaseProductDataSource } from '../data/supabase/SupabaseProductoDataSource';
 import { AuthRepositoryImpl } from '../data/repositories/AuthRepositoryImpl';
 import { ChatRepositoryImpl } from '../data/repositories/ChatRepositoryImpl';
@@ -25,7 +30,32 @@ const stickerRepository = new GiphyStickerRepositoryImpl();
 
 const authDataSource = new SupabaseAuthDataSource();
 const appwriteAuthDataSource = new AppwriteAuthDataSource();
-const chatDataSource = new SupabaseChatDataSource();
+const chatDatabaseId = process.env.EXPO_PUBLIC_APPWRITE_CHAT_DATABASE_ID;
+const chatRoomsTableId = process.env.EXPO_PUBLIC_APPWRITE_CHAT_ROOMS_TABLE_ID;
+const chatMessagesTableId = process.env.EXPO_PUBLIC_APPWRITE_CHAT_MESSAGES_TABLE_ID;
+const chatGatewayFunctionId = process.env.EXPO_PUBLIC_APPWRITE_CHAT_FUNCTION_ID;
+
+if (
+  !chatDatabaseId ||
+  !chatRoomsTableId ||
+  !chatMessagesTableId ||
+  !chatGatewayFunctionId
+) {
+  throw new Error('Falta configurar la base de datos o la Function del chat en Appwrite.');
+}
+
+const chatDataSource = new AppwriteChatDataSource(
+  {
+    databaseId: chatDatabaseId,
+    roomsTableId: chatRoomsTableId,
+    messagesTableId: chatMessagesTableId,
+    gatewayFunctionId: chatGatewayFunctionId,
+  },
+  appwriteTablesDB,
+  appwriteFunctions,
+  appwriteClient,
+  authDataSource,
+);
 const productDataSource = new SupabaseProductDataSource();
 
 const authRepository = new AuthRepositoryImpl(authDataSource, appwriteAuthDataSource);

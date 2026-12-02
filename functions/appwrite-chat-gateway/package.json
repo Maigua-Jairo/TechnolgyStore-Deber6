@@ -1,0 +1,16 @@
+{
+  "name": "appwrite-chat-gateway",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "node-appwrite": "^32.6.0"
+  }
+}
