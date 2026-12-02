@@ -21,7 +21,7 @@ Set these Function variables:
 - `SUPABASE_ANON_KEY`
 
 The client sends its short-lived Appwrite user JWT in
-`x-appwrite-user-jwt`; the Function validates it with Appwrite and checks that
+`appwrite-user-jwt`; the Function validates it with Appwrite and checks that
 the Appwrite user ID matches the Supabase session. Appwrite injects
 `APPWRITE_FUNCTION_PROJECT_ID` and `x-appwrite-key` for each execution. Grant the Function `rows.read` and
 `rows.write`; `databases.write` is also needed for the message/room transaction

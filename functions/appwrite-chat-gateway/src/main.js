@@ -60,7 +60,7 @@ function createSupabaseClient(url, anonKey, accessToken) {
 
 export async function authenticate(req, config) {
   const accessToken = bearerToken(req.headers.authorization);
-  const appwriteUserJwt = req.headers['x-appwrite-user-jwt'];
+  const appwriteUserJwt = req.headers['appwrite-user-jwt'];
   if (!accessToken) {
     throw new HttpError(401, 'Se requiere una sesión válida de Supabase.');
   }

@@ -131,7 +131,7 @@ describe('AppwriteChatDataSource', () => {
         }),
         headers: expect.objectContaining({
           Authorization: 'Bearer supabase-token',
-          'x-appwrite-user-jwt': 'appwrite-user-jwt',
+          'appwrite-user-jwt': 'appwrite-user-jwt',
         }),
       }),
     );

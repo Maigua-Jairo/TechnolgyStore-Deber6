@@ -201,7 +201,7 @@ export class AppwriteChatDataSource implements ChatDataSource {
       body: JSON.stringify({ action, ...payload }),
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        'x-appwrite-user-jwt': appwriteJwt.jwt,
+        'appwrite-user-jwt': appwriteJwt.jwt,
         'Content-Type': 'application/json',
       },
     });
