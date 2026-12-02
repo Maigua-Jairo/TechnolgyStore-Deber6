@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import LottieView from 'lottie-react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/presentation/hooks/useAuth';
@@ -18,6 +19,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [inicioSolicitado, setInicioSolicitado] = useState(false);
+  const [falloAnimacionGaming, setFalloAnimacionGaming] = useState(false);
 
   async function onIngresar() {
     setInicioSolicitado(true);
@@ -65,7 +67,21 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-center gap-2">
-          <NexusLogo size={120} />
+          {falloAnimacionGaming ? (
+            <NexusLogo size={120} />
+          ) : (
+            <LottieView
+              source={require('../../assets/Animaciones/gaming.json')}
+              autoPlay
+              loop
+              onAnimationFailure={(mensaje) => {
+                console.error('No se pudo cargar la animación gaming.', mensaje);
+                setFalloAnimacionGaming(true);
+              }}
+              style={{ width: 120, height: 120 }}
+              resizeMode="contain"
+            />
+          )}
           <Text
             className="text-4xl font-extrabold text-texto"
             style={{ letterSpacing: 4 }}

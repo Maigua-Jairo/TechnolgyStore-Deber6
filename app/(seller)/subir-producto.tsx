@@ -1,5 +1,6 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
+import LottieView from 'lottie-react-native';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -176,6 +177,42 @@ export default function SubirProductoScreen() {
           </View>
         )}
       </ScrollView>
+
+      {formulario.exito && (
+        <View
+          className="absolute inset-0 z-10 items-center justify-center px-6"
+          style={{ backgroundColor: 'rgba(9, 10, 15, 0.96)' }}
+        >
+          <LottieView
+            source={require('../../assets/Animaciones/Succes 1.json')}
+            autoPlay
+            loop={false}
+            onAnimationFinish={(cancelada) => {
+              if (!cancelada) router.back();
+            }}
+            onAnimationFailure={(mensaje) => {
+              console.error('No se pudo cargar la animación de éxito.', mensaje);
+            }}
+            style={{ width: 220, height: 220 }}
+            resizeMode="contain"
+          />
+          <Text className="mt-4 text-center text-2xl font-extrabold text-acento">
+            {productId ? 'Producto actualizado' : 'Producto publicado'}
+          </Text>
+          <Text className="mt-2 text-center text-muted">
+            {productId
+              ? 'Los cambios se guardaron correctamente.'
+              : 'El producto ya está disponible en el catálogo.'}
+          </Text>
+          <Pressable
+            onPress={() => router.back()}
+            className="mt-6 rounded-full bg-acento px-6 py-3"
+            accessibilityRole="button"
+          >
+            <Text className="font-bold text-fondo">Continuar</Text>
+          </Pressable>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

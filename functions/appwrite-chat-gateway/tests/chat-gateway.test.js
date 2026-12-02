@@ -71,9 +71,13 @@ test('creates a participant-readable message and updates the room in one transac
   let createdRow;
   let updatedRow;
   let committed = false;
+  let transactionOptions;
   const tables = {
     getRow: async () => room,
-    createTransaction: async () => ({ $id: 'transaction-1' }),
+    createTransaction: async (options) => {
+      transactionOptions = options;
+      return { $id: 'transaction-1' };
+    },
     createRow: async (params) => {
       createdRow = params;
       return { $id: 'message-1', ...params.data };
@@ -98,6 +102,7 @@ test('creates a participant-readable message and updates the room in one transac
   ]);
   assert.equal(updatedRow.rowId, 'room-1');
   assert.equal(updatedRow.transactionId, 'transaction-1');
+  assert.equal(transactionOptions.ttl, 60);
   assert.equal(committed, true);
 });
 

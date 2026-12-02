@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
 import type { NuevoProducto } from '../../domain/entities/NuevoProducto';
 import type { Categoria } from '../../domain/entities/Product';
 import type { ImagenLocal } from '../../domain/repositories/MediaRepository';
@@ -21,6 +20,7 @@ export function useSubirProducto(vendedorId: string, productoId?: string) {
   const [cargandoProducto, setCargandoProducto] = useState(Boolean(productoId));
   const [guardando, setGuardando] = useState(false);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [exito, setExito] = useState(false);
 
   useEffect(() => {
     if (!productoId || !vendedorId) return;
@@ -84,7 +84,7 @@ export function useSubirProducto(vendedorId: string, productoId?: string) {
   }
 
   async function guardar() {
-    if (guardando || cargandoProducto || errorCarga) return;
+    if (guardando || cargandoProducto || errorCarga || exito) return;
     if (!vendedorId) {
       Alert.alert('Sesión no disponible', 'Inicia sesión como vendedor para publicar productos.');
       return;
@@ -114,13 +114,7 @@ export function useSubirProducto(vendedorId: string, productoId?: string) {
         await crearProductoUseCase.ejecutar(datos);
       }
 
-      Alert.alert(
-        productoId ? 'Producto actualizado' : 'Producto publicado',
-        productoId
-          ? 'Los cambios se guardaron correctamente.'
-          : 'El producto ya está disponible en el catálogo.',
-        [{ text: 'Aceptar', onPress: () => router.back() }],
-      );
+      setExito(true);
     } catch (cause) {
       Alert.alert(
         productoId ? 'No se pudo actualizar' : 'No se pudo publicar',
@@ -143,6 +137,7 @@ export function useSubirProducto(vendedorId: string, productoId?: string) {
     cargandoProducto,
     guardando,
     errorCarga,
+    exito,
     elegirImagen,
     guardar,
   };

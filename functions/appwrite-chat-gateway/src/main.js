@@ -269,7 +269,7 @@ export async function sendMessage(body, userId, tables, config, logError) {
     Permission.read(Role.user(room.cliente_id)),
     Permission.read(Role.user(room.vendedor_id)),
   ];
-  const transaction = await tables.createTransaction({ ttl: 30 });
+  const transaction = await tables.createTransaction({ ttl: 60 });
 
   try {
     const createdMessage = await tables.createRow({
